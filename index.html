@@ -1,0 +1,720 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartInvest | Investment Intelligence</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-logo">S</div>
+        <div>
+            <h2>SmartInvest</h2>
+            <span>Investment Intelligence</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item active">
+            <span class="nav-icon">🏠</span>
+            <span>Dashboard</span>
+        </a>
+
+        <div class="nav-group">
+            <a href="stock-analysis.html" class="nav-item">
+                <span class="nav-icon">📈</span>
+                <span>Stock Analysis</span>
+                <span class="arrow">⌄</span>
+            </a>
+
+            <div class="submenu">
+                <a href="stock-analysis.html#companyProfile">Company Profile</a>
+                <a href="stock-analysis.html#currentPriceSection">Current Price</a>
+                <a href="stock-analysis.html#fundamentals">Fundamentals</a>
+                <a href="stock-analysis.html#historicalCharts">Historical Charts</a>
+            </div>
+        </div>
+
+        <a href="mutual-funds.html" class="nav-item">
+            <span class="nav-icon">📊</span>
+            <span>Mutual Funds</span>
+        </a>
+
+        <a href="sip-calculator.html" class="nav-item">
+            <span class="nav-icon">🧮</span>
+            <span>SIP Calculator</span>
+        </a>
+
+        <a href="market-screener.html" class="nav-item">
+            <span class="nav-icon">🔎</span>
+            <span>Market Screener</span>
+        </a>
+
+        <a href="watchlist.html" class="nav-item">
+            <span class="nav-icon">⭐</span>
+            <span>Watchlist</span>
+        </a>
+
+        <a href="news.html" class="nav-item">
+            <span class="nav-icon">📰</span>
+            <span>Financial News</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="connection">
+            <span></span>
+            Market Data Connected
+        </div>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+        <div class="page-title">
+            <span>Smart Financial Analysis Platform</span>
+            <h1>Investment Dashboard</h1>
+        </div>
+
+        <div class="topbar-right">
+            <div class="global-search">
+                <span>⌕</span>
+                <input
+                    id="stockSearch"
+                    type="text"
+                    placeholder="Search stocks... e.g. TCS, Reliance"
+                    autocomplete="off"
+                >
+                <button id="searchBtn">Search</button>
+            </div>
+
+<div class="user-profile" id="userMenu">
+    <button
+        type="button"
+        class="avatar"
+        id="userAvatar"
+        aria-label="Open profile menu"
+        aria-expanded="false"
+    >U</button>
+
+    <div class="user-info">
+        <strong id="loggedInUserName">User</strong>
+        <small>Researcher</small>
+    </div>
+
+    <div class="user-dropdown" id="userDropdown" hidden>
+        <button type="button" id="logoutBtn">Logout</button>
+    </div>
+</div>
+    </header>
+
+    <!-- WELCOME -->
+    <section class="welcome">
+        <div>
+            <div class="eyebrow">WELCOME TO SMARTINVEST</div>
+            <h2>Understand Your Investments Better</h2>
+            <p>
+                Explore stocks, mutual funds, SIP calculations
+                and financial market information in one simple platform.
+            </p>
+        </div>
+
+        <a href="stock-analysis.html" class="primary-btn">
+            Explore Stock Analysis →
+        </a>
+    </section>
+
+    <!-- MARKET -->
+    <section class="section">
+        <div class="section-header">
+            <div>
+                <div class="eyebrow">MARKET OVERVIEW</div>
+                <h2>Today's Market</h2>
+            </div>
+
+            <div class="live">
+                <span></span> LIVE
+            </div>
+        </div>
+
+        <div class="market-grid">
+
+            <!-- NIFTY -->
+            <div class="market-card">
+                <div class="market-top">
+                    <div class="market-icon blue">📈</div>
+                    <span>NIFTY 50</span>
+                </div>
+
+                <h3 id="niftyValue">Loading...</h3>
+
+                <div id="niftyChange" class="positive">Loading...</div>
+
+                <small id="niftyStatus">Market Index</small>
+            </div>
+
+            <!-- GOLD -->
+            <div class="market-card">
+                <div class="market-top">
+                    <div class="market-icon gold">🪙</div>
+                    <span>GOLD</span>
+                </div>
+
+                <h3 id="goldPrice">₹7,400</h3>
+
+                <div id="goldChange" class="positive">+0.45%</div>
+
+                <small>Indicative price</small>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- NIFTY CHART -->
+    <section class="section">
+        <div class="section-header">
+            <div>
+                <div class="eyebrow">MARKET TREND</div>
+                <h2>NIFTY 50 Performance</h2>
+            </div>
+
+            <select id="marketChartPeriod" class="dark-select">
+                <option value="1mo">1 Month</option>
+                <option value="3mo">3 Months</option>
+                <option value="6mo">6 Months</option>
+                <option value="1y" selected>1 Year</option>
+            </select>
+        </div>
+
+        <div class="panel chart-panel">
+            <div class="chart-info">
+                <div>
+                    <strong>NIFTY 50</strong>
+                    <span>Historical market movement</span>
+                </div>
+
+                <div class="chart-badge">Market Index</div>
+            </div>
+
+            <div class="chart-box">
+                <canvas id="marketChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section">
+        <div class="section-header">
+            <div>
+                <div class="eyebrow">FEATURES</div>
+                <h2>Everything You Need for Market Analysis</h2>
+                <p>
+                    Explore financial information through simple
+                    and easy-to-understand modules.
+                </p>
+            </div>
+        </div>
+
+        <div class="feature-grid">
+            <a href="stock-analysis.html" class="feature-card">
+                <div class="feature-icon">📈</div>
+                <h3>Stock Analysis</h3>
+                <p>
+                    Explore company profiles, current prices,
+                    fundamentals and historical charts.
+                </p>
+                <span>Explore Stocks →</span>
+            </a>
+
+            <a href="mutual-funds.html" class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Mutual Funds</h3>
+                <p>
+                    Explore mutual fund  information
+                    in one place.
+                </p>
+                <span>Explore Funds →</span>
+            </a>
+
+            <a href="sip-calculator.html" class="feature-card">
+                <div class="feature-icon">🧮</div>
+                <h3>SIP Calculator</h3>
+                <p>
+                    Calculate hypothetical SIP growth using
+                    different assumptions.
+                </p>
+                <span>Calculate SIP →</span>
+            </a>
+
+            <a href="market-screener.html" class="feature-card">
+                <div class="feature-icon">🔎</div>
+                <h3>Market Screener</h3>
+                <p>
+                    Filter and explore companies using
+                    selected market parameters.
+                </p>
+                <span>Open Screener →</span>
+            </a>
+
+            <a href="watchlist.html" class="feature-card">
+                <div class="feature-icon">⭐</div>
+                <h3>Watchlist</h3>
+                <p>
+                    Save stocks for quick analysis
+                    and research.
+                </p>
+                <span>View Watchlist →</span>
+            </a>
+
+            <a href="news.html" class="feature-card">
+                <div class="feature-icon">📰</div>
+                <h3>Financial News</h3>
+                <p>
+                    Read financial and market-related
+                    news in one place.
+                </p>
+                <span>Read News →</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- WATCHLIST -->
+    <section class="section">
+        <div class="section-header">
+            <div>
+                <div class="eyebrow">QUICK ACCESS</div>
+                <h2>My Watchlist</h2>
+            </div>
+
+            <a href="watchlist.html" class="text-link">View All →</a>
+        </div>
+
+        <div id="dashboardWatchlist" class="watchlist-grid">
+            <div class="empty-state">
+                <div>⭐</div>
+                <h3>Your watchlist is empty</h3>
+                <p>Add stocks from Stock Analysis for quick research.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEWS -->
+    <section class="section">
+        <div class="section-header">
+            <div>
+                <div class="eyebrow">MARKET UPDATES</div>
+                <h2>Recent Financial News</h2>
+            </div>
+
+            <a href="news.html" class="text-link">View All →</a>
+        </div>
+
+        <div id="dashboardNews" class="news-grid">
+            <div class="empty-state">
+                <div>📰</div>
+                <h3>Financial News</h3>
+                <p>Explore the latest market-related information.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section class="section">
+        <div class="education">
+            <div class="education-icon">💡</div>
+
+            <div>
+                <div class="eyebrow">EDUCATIONAL PLATFORM</div>
+                <h3>Learn Before You Invest</h3>
+                <p>
+                    SmartInvest provides financial information and
+                    analysis for educational and research purposes.
+                    It does not execute trades or connect to brokers.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div>
+            <strong>SmartInvest</strong>
+            <span>Investment Intelligence</span>
+        </div>
+
+        <p>
+            © 2026 Smart Investment Analysis System.
+            Educational & informational platform.
+        </p>
+    </footer>
+
+</main>
+
+<!-- Existing JavaScript files -->
+<script src="js/script.js"></script>
+
+<!-- NIFTY 50 API FIX -->
+<script>
+(function () {
+    async function updateNiftyCard() {
+        const valueElement = document.getElementById("niftyValue");
+        const changeElement = document.getElementById("niftyChange");
+        const statusElement = document.getElementById("niftyStatus");
+
+        if (!valueElement || !changeElement) return;
+
+        try {
+            const response = await fetch("/api/nifty50", {
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("NIFTY API returned HTTP " + response.status);
+            }
+
+            const data = await response.json();
+
+            const price = Number(data.currentPrice);
+            const change = Number(data.change);
+            const changePercent = Number(data.changePercent);
+
+            if (
+                data.dataAvailable === false ||
+                !Number.isFinite(price) ||
+                price <= 0
+            ) {
+                throw new Error("Valid NIFTY price is unavailable");
+            }
+
+            valueElement.textContent = price.toLocaleString("en-IN", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            if (
+                Number.isFinite(change) &&
+                Number.isFinite(changePercent)
+            ) {
+                const sign = change > 0 ? "+" : "";
+
+                changeElement.textContent =
+                    sign + change.toLocaleString("en-IN", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }) +
+                    " (" + sign + changePercent.toFixed(2) + "%)";
+
+                changeElement.classList.toggle("positive", change >= 0);
+                changeElement.classList.toggle("negative", change < 0);
+            } else {
+                changeElement.textContent = "--";
+                changeElement.classList.remove("positive", "negative");
+            }
+
+            if (statusElement) {
+                statusElement.textContent =
+                    data.priceType || "Latest available market data";
+            }
+
+        } catch (error) {
+            console.error("NIFTY card update failed:", error);
+
+            valueElement.textContent = "--";
+            changeElement.textContent = "Data unavailable";
+            changeElement.classList.remove("positive", "negative");
+
+            if (statusElement) {
+                statusElement.textContent = "Could not load market data";
+            }
+        }
+    }
+
+    // Run after the page and its existing scripts have loaded.
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", updateNiftyCard);
+    } else {
+        updateNiftyCard();
+    }
+
+    // Refresh the NIFTY card periodically.
+    window.setInterval(updateNiftyCard, 60000);
+})();
+</script>
+
+<script>
+(function () {
+    let niftyChart = null;
+
+    async function loadNiftyChart() {
+        const canvas = document.getElementById("marketChart");
+        const periodSelect = document.getElementById("marketChartPeriod");
+
+        if (!canvas || typeof Chart === "undefined") {
+            console.error("NIFTY chart canvas or Chart.js not found.");
+            return;
+        }
+
+        const period = periodSelect ? periodSelect.value : "1y";
+
+        try {
+            const response = await fetch(
+                "/api/nifty50/history?period=" + encodeURIComponent(period),
+                { cache: "no-store" }
+            );
+
+            if (!response.ok) {
+                throw new Error("History API returned HTTP " + response.status);
+            }
+
+            const payload = await response.json();
+
+            // Accept common API response formats.
+            const rows = Array.isArray(payload)
+                ? payload
+                : (
+                    Array.isArray(payload.data) ? payload.data :
+                    Array.isArray(payload.history) ? payload.history :
+                    Array.isArray(payload.results) ? payload.results :
+                    []
+                );
+
+            const validRows = rows
+                .map(function (item) {
+                    const date = item.date || item.datetime || item.time;
+                    const close = Number(
+                        item.close ?? item.Close ?? item.price ?? item.value
+                    );
+
+                    return {
+                        date: date,
+                        close: close
+                    };
+                })
+                .filter(function (item) {
+                    return item.date &&
+                        Number.isFinite(item.close) &&
+                        item.close > 0;
+                });
+
+            if (!validRows.length) {
+                throw new Error("No valid date and close values in history response.");
+            }
+
+            const labels = validRows.map(function (item) {
+                const parsedDate = new Date(item.date);
+
+                return Number.isNaN(parsedDate.getTime())
+                    ? String(item.date)
+                    : parsedDate.toLocaleDateString("en-IN", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "2-digit"
+                    });
+            });
+
+            const prices = validRows.map(function (item) {
+                return item.close;
+            });
+
+            if (niftyChart) {
+                niftyChart.destroy();
+            }
+
+            niftyChart = new Chart(canvas, {
+                type: "line",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "NIFTY 50",
+                        data: prices,
+                        borderColor: "#5b8cff",
+                        backgroundColor: "rgba(91, 140, 255, 0.12)",
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        pointHoverRadius: 4,
+                        fill: true,
+                        tension: 0.25
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: "index"
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return " NIFTY 50: " +
+                                        Number(context.parsed.y).toLocaleString("en-IN", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        });
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                maxTicksLimit: 8,
+                                color: "#94a3b8"
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: "#94a3b8",
+                                callback: function (value) {
+                                    return Number(value).toLocaleString("en-IN");
+                                }
+                            },
+                            grid: {
+                                color: "rgba(148, 163, 184, 0.12)"
+                            }
+                        }
+                    }
+                }
+            });
+
+        } catch (error) {
+            console.error("NIFTY historical chart failed:", error);
+
+            if (niftyChart) {
+                niftyChart.destroy();
+                niftyChart = null;
+            }
+
+            const context = canvas.getContext("2d");
+            context.clearRect(0, 0, canvas.width, canvas.height);
+
+            const parent = canvas.parentElement;
+            if (parent) {
+                let message = parent.querySelector(".nifty-chart-error");
+
+                if (!message) {
+                    message = document.createElement("p");
+                    message.className = "nifty-chart-error";
+                    message.style.cssText =
+                        "padding:12px;color:#94a3b8;font-size:13px;text-align:center;";
+                    parent.appendChild(message);
+                }
+
+                message.textContent =
+                    "NIFTY chart data unavailable. Check the history API and try again.";
+            }
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const periodSelect = document.getElementById("marketChartPeriod");
+
+        if (periodSelect) {
+            periodSelect.addEventListener("change", loadNiftyChart);
+        }
+
+        loadNiftyChart();
+    });
+})();
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const userMenu = document.getElementById("userMenu");
+    const userAvatar = document.getElementById("userAvatar");
+    const userDropdown = document.getElementById("userDropdown");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const userName = document.getElementById("loggedInUserName");
+
+    if (!userMenu || !userAvatar || !userDropdown || !logoutBtn) {
+        console.error("Profile menu HTML elements not found.");
+        return;
+    }
+
+    // Load saved user information, if available.
+    try {
+        const savedUser = JSON.parse(localStorage.getItem("user") || "null");
+
+        if (savedUser) {
+            const name =
+                savedUser.name ||
+                savedUser.username ||
+                savedUser.fullName ||
+                savedUser.email ||
+                "User";
+
+            if (userName) userName.textContent = name;
+            userAvatar.textContent = name.charAt(0).toUpperCase();
+        }
+    } catch (error) {
+        console.warn("Could not read saved user information.", error);
+    }
+
+    // Toggle profile dropdown.
+    userAvatar.addEventListener("click", function (event) {
+        event.stopPropagation();
+
+        userDropdown.hidden = !userDropdown.hidden;
+        userAvatar.setAttribute(
+            "aria-expanded",
+            String(!userDropdown.hidden)
+        );
+    });
+
+    // Keep clicks inside the menu from closing it immediately.
+    userDropdown.addEventListener("click", function (event) {
+        event.stopPropagation();
+    });
+
+    // Close dropdown when clicking outside.
+    document.addEventListener("click", function (event) {
+        if (!userMenu.contains(event.target)) {
+            userDropdown.hidden = true;
+            userAvatar.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    // Close dropdown with Escape.
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            userDropdown.hidden = true;
+            userAvatar.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    // Logout.
+    logoutBtn.addEventListener("click", function () {
+        [
+            "user",
+            "userId",
+            "userName",
+            "userEmail"
+        ].forEach(function (key) {
+            localStorage.removeItem(key);
+        });
+
+        window.location.href = "login.html";
+    });
+});
+</script>
+</body>
+</html>

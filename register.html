@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Register - SmartInvest</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="auth-page">
+
+<div class="auth-container">
+
+    <div class="auth-brand">
+        <div class="brand-logo">SI</div>
+        <h1>SmartInvest</h1>
+        <p>Investment Intelligence</p>
+    </div>
+
+    <div class="auth-card">
+
+        <h2>Create Account</h2>
+        <p class="auth-subtitle">
+            Start exploring financial information
+        </p>
+
+        <form id="registerForm">
+
+            <label>Full Name</label>
+            <input
+                type="text"
+                id="name"
+                placeholder="Enter your name"
+                required
+            >
+
+            <label>Email</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <label>Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Create password"
+                required
+            >
+
+            <button type="submit" class="btn btn-primary full">
+                Create Account
+            </button>
+
+        </form>
+
+        <p id="registerMessage" class="form-message"></p>
+
+        <div class="auth-footer">
+            Already have an account?
+            <a href="login.html">Login</a>
+        </div>
+
+        <a href="index.html" class="back-link">
+            ← Back to Home
+        </a>
+
+    </div>
+
+</div>
+
+<script src="js/config.js"></script>
+
+<script>
+document.getElementById("registerForm").addEventListener("submit", async function(e){
+
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const message = document.getElementById("registerMessage");
+
+    try{
+
+        const response = await fetch(`${API_BASE}/api/register`, {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                name,
+                email,
+                password
+            })
+        });
+
+        const data = await response.json();
+
+        if(data.success){
+
+            message.textContent = "Registration successful.";
+
+            setTimeout(() => {
+                window.location.href = "login.html";
+            }, 1000);
+
+        }else{
+
+            message.textContent =
+                data.message || "Registration failed.";
+
+        }
+
+    }catch(error){
+
+        message.textContent =
+            "Backend connection failed.";
+
+    }
+
+});
+</script>
+
+</body>
+</html>

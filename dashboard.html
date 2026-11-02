@@ -1,0 +1,964 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - SmartInvest</title>
+
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<!-- =====================================================
+     SIDEBAR
+===================================================== -->
+
+<aside class="sidebar">
+
+    <div class="sidebar-brand">
+
+        <div class="sidebar-logo">₹</div>
+
+        <div>
+            <h2>SmartInvest</h2>
+            <span>Investment Intelligence</span>
+        </div>
+
+    </div>
+
+    <nav class="sidebar-nav">
+
+        <a href="dashboard.html"
+           class="nav-item active"
+           data-page="dashboard.html">
+            <span>🏠</span>
+            <span>Dashboard</span>
+        </a>
+
+        <div class="nav-group stock-nav-group">
+
+            <a href="stock-analysis.html"
+               class="nav-item stock-nav-toggle"
+               data-page="stock-analysis.html">
+
+                <span>📈</span>
+                <span>Stock Analysis</span>
+                <span class="nav-arrow">▾</span>
+
+            </a>
+
+            <div class="sub-nav">
+
+                <a href="stock-analysis.html#company-profile">
+                    Company Profile
+                </a>
+
+                <a href="stock-analysis.html#current-price">
+                    Current Price
+                </a>
+
+                <a href="stock-analysis.html#fundamentals">
+                    Fundamentals
+                </a>
+
+                <a href="stock-analysis.html#historical-charts">
+                    Historical Charts
+                </a>
+
+            </div>
+
+        </div>
+
+        <a href="mutual-funds.html"
+           class="nav-item"
+           data-page="mutual-funds.html">
+            <span>📊</span>
+            <span>Mutual Funds </span>
+        </a>
+
+        <a href="sip-calculator.html"
+           class="nav-item"
+           data-page="sip-calculator.html">
+            <span>🧮</span>
+            <span>SIP Calculator</span>
+        </a>
+
+        <a href="market-screener.html"
+           class="nav-item"
+           data-page="market-screener.html">
+            <span>🔎</span>
+            <span>Market Screener</span>
+        </a>
+
+        <a href="watchlist.html"
+           class="nav-item"
+           data-page="watchlist.html">
+            <span>⭐</span>
+            <span>Watchlist</span>
+        </a>
+
+        <a href="news.html"
+           class="nav-item"
+           data-page="news.html">
+            <span>📰</span>
+            <span>Financial News</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+
+        <div class="market-status">
+            <span class="status-dot"></span>
+            Market Data Connected
+        </div>
+
+    </div>
+
+</aside>
+
+
+<!-- =====================================================
+     MAIN
+===================================================== -->
+
+<main class="main">
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+        <div class="topbar-title">
+
+            <p>Welcome back 👋</p>
+
+            <h1>Investment Dashboard</h1>
+
+        </div>
+
+        <!-- GLOBAL STOCK SEARCH -->
+
+        <div class="global-search-wrapper">
+
+            <span class="global-search-icon">🔎</span>
+
+            <input
+                type="text"
+                class="global-stock-search"
+                placeholder="Search stocks..."
+                autocomplete="off"
+            >
+
+            <button class="global-search-btn">
+                Search
+            </button>
+
+            <div class="stock-search-results"></div>
+
+        </div>
+
+        
+
+<!-- ACTIONS: PROFILE ONLY -->
+
+<div class="topbar-actions">
+    <div class="user-menu" id="userMenu">
+        <button
+            type="button"
+            class="user-avatar"
+            id="userAvatar"
+            aria-label="Open user menu"
+            aria-expanded="false">
+            U
+        </button>
+
+        <div class="user-info">
+            <strong id="loggedInUserName">User</strong>
+            <small>Smart Investor</small>
+        </div>
+
+        <div class="user-dropdown" id="userDropdown" hidden>
+            <button type="button" id="logoutBtn">Logout</button>
+        </div>
+    </div>
+</div>
+    </header>
+
+
+    <!-- PAGE CONTENT -->
+
+    <section class="page-content">
+
+        <!-- WELCOME -->
+
+        <div class="welcome-section">
+
+            <div>
+
+                <span class="section-label">
+                    MARKET OVERVIEW
+                </span>
+
+                <h2>
+                    Welcome to SmartInvest
+                </h2>
+
+                <p>
+                    Analyze stocks, mutual funds, and market data
+                    in one place.
+                </p>
+
+            </div>
+
+            <div class="market-open">
+                ● Market Data Connected
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             MARKET CARDS
+        ================================================= -->
+
+        <div class="market-grid">
+
+            <!-- NIFTY -->
+
+            <div class="market-card">
+
+                <div class="market-card-top">
+
+                    <span>NIFTY 50</span>
+
+                    <div class="market-icon">
+                        📈
+                    </div>
+
+                </div>
+
+                <h3 id="niftyValue">TEST123</h3>
+
+                <p class="positive" id="niftyChange">
+                    +0.65%
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             NIFTY CHART + TOP GAINERS
+        ================================================= -->
+
+        <div class="dashboard-grid">
+
+            <!-- NIFTY CHART -->
+
+            <div class="panel chart-panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <span class="section-label">
+                            MARKET TREND
+                        </span>
+
+                        <h2>
+                            NIFTY 50 Performance
+                        </h2>
+
+                    </div>
+
+                    <span class="live-badge">
+                        ● LIVE
+                    </span>
+
+                </div>
+
+                <div class="chart-area">
+
+                    <canvas id="niftyChart"></canvas>
+
+                </div>
+
+            </div>
+
+
+            <!-- TOP GAINERS -->
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <span class="section-label">
+                            MARKET MOVERS
+                        </span>
+
+                        <h2>
+                            Top Gainers
+                        </h2>
+
+                    </div>
+
+                </div>
+
+                <div class="stock-list">
+
+                    <div class="stock-row">
+
+                        <div class="stock-logo">
+                            T
+                        </div>
+
+                        <div class="stock-name">
+                            <strong>TCS</strong>
+                            <span>Tata Consultancy</span>
+                        </div>
+
+                        <div class="stock-price">
+                            ₹2,298
+                            <small class="positive">
+                                +2.15%
+                            </small>
+                        </div>
+
+                    </div>
+
+                    <div class="stock-row">
+
+                        <div class="stock-logo">
+                            I
+                        </div>
+
+                        <div class="stock-name">
+                            <strong>INFY</strong>
+                            <span>Infosys</span>
+                        </div>
+
+                        <div class="stock-price">
+                            ₹1,485
+                            <small class="positive">
+                                +1.84%
+                            </small>
+                        </div>
+
+                    </div>
+
+                    <div class="stock-row">
+
+                        <div class="stock-logo">
+                            R
+                        </div>
+
+                        <div class="stock-name">
+                            <strong>RELIANCE</strong>
+                            <span>Reliance Industries</span>
+                        </div>
+
+                        <div class="stock-price">
+                            ₹2,950
+                            <small class="positive">
+                                +1.42%
+                            </small>
+                        </div>
+
+                    </div>
+
+                    <div class="stock-row">
+
+                        <div class="stock-logo">
+                            H
+                        </div>
+
+                        <div class="stock-name">
+                            <strong>HDFCBANK</strong>
+                            <span>HDFC Bank</span>
+                        </div>
+
+                        <div class="stock-price">
+                            ₹1,920
+                            <small class="positive">
+                                +1.18%
+                            </small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             WATCHLIST + NEWS
+        ================================================= -->
+
+        <div class="bottom-grid">
+
+            <!-- WATCHLIST -->
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <span class="section-label">
+                            YOUR RESEARCH
+                        </span>
+
+                        <h2>
+                            Watchlist
+                        </h2>
+
+                    </div>
+
+                    <a
+                        href="watchlist.html"
+                        class="panel-link">
+                        View All →
+                    </a>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table class="table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Stock</th>
+                                <th>Price</th>
+                                <th>Change</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+
+                                <td>
+                                    <strong>TCS</strong>
+                                </td>
+
+                                <td>₹2,298</td>
+
+                                <td class="positive">
+                                    +1.20%
+                                </td>
+
+                            </tr>
+
+                            <tr>
+
+                                <td>
+                                    <strong>INFY</strong>
+                                </td>
+
+                                <td>₹1,485</td>
+
+                                <td class="positive">
+                                    +0.84%
+                                </td>
+
+                            </tr>
+
+                            <tr>
+
+                                <td>
+                                    <strong>RELIANCE</strong>
+                                </td>
+
+                                <td>₹2,950</td>
+
+                                <td class="negative">
+                                    -0.32%
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- NEWS -->
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <span class="section-label">
+                            MARKET UPDATE
+                        </span>
+
+                        <h2>
+                            Recent News
+                        </h2>
+
+                    </div>
+
+                    <a
+                        href="news.html"
+                        class="panel-link">
+                        View All →
+                    </a>
+
+                </div>
+
+                <div class="news-list">
+
+                    <a href="news.html" class="news-item">
+
+                        <div class="news-icon">
+                            📰
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Indian markets continue
+                                to track global cues
+                            </strong>
+
+                            <span>
+                                Financial Markets
+                            </span>
+
+                        </div>
+
+                    </a>
+
+                    <a href="news.html" class="news-item">
+
+                        <div class="news-icon">
+                            📈
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Technology stocks remain
+                                active in the market
+                            </strong>
+
+                            <span>
+                                Stock Market
+                            </span>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             QUICK MODULES
+        ================================================= -->
+
+        <div class="panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <span class="section-label">
+                        SMARTINVEST TOOLS
+                    </span>
+
+                    <h2>
+                        Explore Analysis Tools
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="quick-links">
+
+                <a
+                    href="stock-analysis.html"
+                    class="quick-card">
+
+                    <div>📈</div>
+
+                    <strong>
+                        Stock Analysis
+                    </strong>
+
+                    <span>
+                        Company profile, price,
+                        fundamentals and charts.
+                    </span>
+
+                </a>
+
+                <a
+                    href="mutual-funds.html"
+                    class="quick-card">
+
+                    <div>📊</div>
+
+                    <strong>
+                        Mutual Funds
+                    </strong>
+
+                    <span>
+                        Explore fund information.
+                    </span>
+
+                </a>
+
+                <a
+                    href="sip-calculator.html"
+                    class="quick-card">
+
+                    <div>🧮</div>
+
+                    <strong>
+                        SIP Calculator
+                    </strong>
+
+                    <span>
+                        Calculate hypothetical SIP values.
+                    </span>
+
+                </a>
+
+                <a
+                    href="market-screener.html"
+                    class="quick-card">
+
+                    <div>🔎</div>
+
+                    <strong>
+                        Market Screener
+                    </strong>
+
+                    <span>
+                        Filter and explore market stocks.
+                    </span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- EDUCATIONAL NOTE -->
+
+        <div class="educational-note">
+
+            <div class="educational-icon">
+                💡
+            </div>
+
+            <div>
+
+                <strong>
+                    Educational Information
+                </strong>
+
+                <p>
+                    SmartInvest provides financial information
+                    and analysis for educational and research
+                    purposes. It does not execute trades or
+                    provide investment orders.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- =====================================================
+     SCRIPTS
+===================================================== -->
+
+<script src="js/sidebar.js"></script>
+
+<script src="js/stock-search.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+    const niftyValue = document.getElementById("niftyValue");
+    const niftyChange = document.getElementById("niftyChange");
+    const canvas = document.getElementById("niftyChart");
+
+    function formatNumber(value) {
+        return Number(value).toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    async function getJSON(url) {
+        const response = await fetch(url, {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("API request failed: " + url);
+        }
+
+        return await response.json();
+    }
+
+    // NIFTY 50
+    try {
+        const data = await getJSON("/api/nifty50");
+        const price = Number(data.currentPrice);
+        const change = Number(data.changePercent);
+
+        if (niftyValue && data.currentPrice != null &&
+            Number.isFinite(price)) {
+            niftyValue.textContent = formatNumber(price);
+        }
+
+        if (niftyChange && data.changePercent != null &&
+            Number.isFinite(change)) {
+            niftyChange.textContent =
+                (change > 0 ? "+" : "") + change.toFixed(2) + "%";
+
+            niftyChange.className =
+                change >= 0 ? "positive" : "negative";
+        }
+    } catch (error) {
+        console.error("NIFTY loading error:", error);
+
+        if (niftyValue) niftyValue.textContent = "Unavailable";
+        if (niftyChange) niftyChange.textContent = "Unable to load";
+    }
+
+
+    // NIFTY HISTORICAL CHART
+    if (canvas && typeof Chart !== "undefined") {
+        try {
+            const history = await getJSON(
+                "/api/nifty50/history?period=1y"
+            );
+
+            const rows = Array.isArray(history.data)
+                ? history.data.filter(row =>
+                    row.date != null &&
+                    row.close != null &&
+                    Number.isFinite(Number(row.close))
+                )
+                : [];
+
+            if (rows.length === 0) {
+                throw new Error("No chart history available");
+            }
+
+            if (window.niftyChartInstance) {
+                window.niftyChartInstance.destroy();
+            }
+
+            window.niftyChartInstance = new Chart(canvas, {
+                type: "line",
+                data: {
+                    labels: rows.map(row => row.date),
+                    datasets: [{
+                        label: "NIFTY 50",
+                        data: rows.map(row => Number(row.close)),
+                        borderColor: "#818cf8",
+                        backgroundColor: "rgba(99, 102, 241, 0.12)",
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointRadius: 0,
+                        fill: true,
+                        spanGaps: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: "index"
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                maxTicksLimit: 8,
+                                maxRotation: 0
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: "rgba(255,255,255,0.05)"
+                            },
+                            ticks: {
+                                callback: value =>
+                                    Number(value).toLocaleString("en-IN")
+                            }
+                        }
+                    }
+                }
+            });
+        } catch (error) {
+            console.error("NIFTY chart loading error:", error);
+        }
+    }
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const userMenu = document.getElementById("userMenu");
+    const avatar = document.getElementById("userAvatar");
+    const nameElement = document.getElementById("loggedInUserName");
+    const dropdown = document.getElementById("userDropdown");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    if (!userMenu || !avatar || !nameElement || !dropdown || !logoutBtn) {
+        console.error("Profile menu: required HTML elements are missing.");
+        return;
+    }
+
+    // Read saved user details safely
+    let user = null;
+
+    try {
+        const savedUser = localStorage.getItem("user");
+
+        if (savedUser) {
+            const parsedUser = JSON.parse(savedUser);
+            user = parsedUser.user || parsedUser;
+        }
+    } catch (error) {
+        console.error("Profile menu: unable to read saved user.", error);
+    }
+
+    // Display the logged-in user's name
+    let displayName = "";
+
+    if (user && typeof user === "object") {
+        displayName =
+            user.name ||
+            user.fullName ||
+            user.full_name ||
+            user.username ||
+            user.userName ||
+            user.email ||
+            "";
+    }
+
+    displayName = String(displayName).trim();
+
+    if (!displayName) {
+        displayName =
+            localStorage.getItem("userName") ||
+            localStorage.getItem("userEmail") ||
+            "User";
+    }
+
+    nameElement.textContent = displayName;
+    avatar.textContent = displayName.charAt(0).toUpperCase();
+
+    // Ensure the dropdown starts closed
+    dropdown.hidden = true;
+    avatar.setAttribute("aria-expanded", "false");
+
+    function openDropdown() {
+        dropdown.hidden = false;
+        avatar.setAttribute("aria-expanded", "true");
+    }
+
+    function closeDropdown() {
+        dropdown.hidden = true;
+        avatar.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleDropdown() {
+        if (dropdown.hidden) {
+            openDropdown();
+        } else {
+            closeDropdown();
+        }
+    }
+
+    // Toggle menu when the avatar is clicked
+    avatar.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        toggleDropdown();
+    });
+
+    // Keep clicks inside the menu from closing it immediately
+    userMenu.addEventListener("click", function (event) {
+        event.stopPropagation();
+    });
+
+    // Close menu when clicking anywhere outside it
+    document.addEventListener("click", function (event) {
+        if (!userMenu.contains(event.target)) {
+            closeDropdown();
+        }
+    });
+
+    // Close menu with Escape
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeDropdown();
+        }
+    });
+
+    // Logout
+    logoutBtn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        localStorage.removeItem("user");
+        localStorage.removeItem("userId");
+        localStorage.removeItem("userName");
+        localStorage.removeItem("userEmail");
+
+        window.location.href = "login.html";
+    });
+});
+</script>
+
+</body>
+
+</html>

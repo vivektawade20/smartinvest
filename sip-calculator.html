@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIP Calculator - SmartInvest</title>
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+.sip-page{max-width:1400px;margin:0 auto}
+.sip-breadcrumb{color:var(--muted);font-size:11px;margin-bottom:10px}
+.sip-breadcrumb span{color:var(--primary)}
+.sip-title{font-size:28px;margin-bottom:6px}
+.sip-subtitle{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:25px}
+.sip-layout{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:20px;align-items:start}
+.sip-card{min-width:0;background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:24px;box-shadow:var(--shadow)}
+.sip-card-title{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.sip-icon{width:48px;height:48px;flex-shrink:0;border-radius:13px;background:rgba(91,140,255,.13);display:flex;align-items:center;justify-content:center;font-size:22px}
+.sip-card-title h2{font-size:18px}
+.sip-card-title p{color:var(--muted);font-size:11px;margin-top:5px}
+.sip-mode-toggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:5px;margin-bottom:22px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.025)}
+.sip-mode-btn{padding:12px 8px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+.sip-mode-btn.active{background:var(--primary);color:#fff}
+.sip-field{margin-bottom:20px}
+.sip-field label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;color:var(--text);font-size:12px;font-weight:600}
+.sip-field label span{color:var(--muted);font-size:10px;font-weight:400;white-space:nowrap}
+.sip-input{width:100%;box-sizing:border-box;padding:14px;border-radius:11px;border:1px solid var(--border);background:#101e31;color:var(--text);outline:none;font-size:13px}
+.sip-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(91,140,255,.09)}
+.sip-range{width:100%;margin-top:13px;accent-color:var(--primary);cursor:pointer}
+.range-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:9px;margin-top:5px}
+.sip-calculate{width:100%;border:0;padding:14px;border-radius:11px;background:linear-gradient(135deg,var(--primary),#735cff);color:white;font-weight:700;cursor:pointer;margin-top:4px}
+.sip-reset{width:100%;border:1px solid var(--border);padding:12px;border-radius:11px;background:transparent;color:var(--muted);cursor:pointer;margin-top:10px}
+.sip-error{color:var(--red);font-size:11px;line-height:1.6;margin-top:12px;display:none}
+.result-main{padding:25px;border-radius:15px;background:radial-gradient(circle at top right,rgba(91,140,255,.17),transparent 45%),rgba(7,15,28,.55);border:1px solid var(--border);margin-bottom:15px}
+.result-label{color:var(--muted);font-size:11px}
+.future-value{font-size:clamp(26px,3vw,36px);font-weight:800;margin-top:9px;overflow-wrap:anywhere}
+.future-note{color:var(--green);font-size:10px;margin-top:8px;line-height:1.6}
+.result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:15px}
+.result-box{min-width:0;padding:17px;border-radius:13px;background:rgba(255,255,255,.025);border:1px solid var(--border)}
+.result-box span{display:block;color:var(--muted);font-size:10px;margin-bottom:8px}
+.result-box strong{font-size:15px;overflow-wrap:anywhere}
+.result-box.returns strong{color:var(--green)}
+.breakdown{padding:18px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.02)}
+.breakdown-header{display:flex;justify-content:space-between;gap:12px;margin-bottom:13px}
+.breakdown-header strong{font-size:12px}
+.breakdown-header span{color:var(--muted);font-size:10px}
+.progress{height:12px;width:100%;display:flex;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.06)}
+.investment-bar{background:var(--primary);width:50%;transition:width .35s}
+.returns-bar{background:var(--green);width:50%;transition:width .35s}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:13px}
+.legend-item{color:var(--muted);font-size:10px;line-height:1.7}
+.legend-item strong{color:var(--text)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--primary);margin-right:5px}
+.dot.green{background:var(--green)}
+.yearly{margin-top:20px}
+.yearly h3{font-size:14px;margin-bottom:12px}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+.sip-table{width:100%;border-collapse:collapse;min-width:450px}
+.sip-table th,.sip-table td{padding:12px;border-bottom:1px solid var(--border);text-align:left;font-size:10px;white-space:nowrap}
+.sip-table th{color:var(--muted);background:rgba(255,255,255,.025)}
+.sip-table td:last-child{color:var(--green);font-weight:600}
+.sip-table tr:last-child td{border-bottom:none}
+.sip-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:20px}
+.info-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+.info-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(91,140,255,.1);margin-bottom:12px;font-size:18px}
+.info-card h3{font-size:13px;margin-bottom:8px}
+.info-card p{color:var(--muted);font-size:11px;line-height:1.7}
+.disclaimer{margin-top:18px;padding:15px 17px;border-radius:11px;border:1px solid rgba(246,196,83,.18);background:rgba(246,196,83,.05);color:var(--muted);font-size:10px;line-height:1.8}
+.disclaimer strong{color:var(--gold)}
+.stock-sub-link{padding-left:42px!important;font-size:11px!important;color:var(--muted)!important}
+.stock-sub-link:hover{color:var(--text)!important}
+body.light-theme .sip-input{background:var(--panel);color:var(--text)}
+body.light-theme .result-main{background:rgba(91,140,255,.06)}
+@media(max-width:1100px){.sip-layout{grid-template-columns:1fr}.sip-info{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.sip-title{font-size:23px}.sip-card{padding:17px}.result-grid,.sip-info{grid-template-columns:1fr}.future-value{font-size:28px}.legend{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-logo">S</div>
+        <div><h2>SmartInvest</h2><span>Investment Intelligence</span></div>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item"><span class="nav-icon">🏠</span><span>Dashboard</span></a>
+        <div class="nav-group">
+            <a href="stock-analysis.html" class="nav-item"><span class="nav-icon">📈</span><span>Stock Analysis</span><span class="arrow">⌄</span></a>
+            <div class="submenu">
+                <a href="stock-analysis.html#companyProfile">Company Profile</a>
+                <a href="stock-analysis.html#currentPriceSection">Current Price</a>
+                <a href="stock-analysis.html#fundamentals">Fundamentals</a>
+                <a href="stock-analysis.html#historicalCharts">Historical Charts</a>
+            </div>
+        </div>
+        <a href="mutual-funds.html" class="nav-item"><span class="nav-icon">📊</span><span>Mutual Funds &amp; </span></a>
+        <a href="sip-calculator.html" class="nav-item active" aria-current="page"><span class="nav-icon">🧮</span><span>SIP Calculator</span></a>
+        <a href="market-screener.html" class="nav-item"><span class="nav-icon">🔎</span><span>Market Screener</span></a>
+        <a href="watchlist.html" class="nav-item"><span class="nav-icon">⭐</span><span>Watchlist</span></a>
+        <a href="news.html" class="nav-item"><span class="nav-icon">📰</span><span>Financial News</span></a>
+    </nav>
+</aside>
+
+<main class="main">
+<header class="topbar">
+    <div class="page-heading">
+        <p class="welcome-text">DASHBOARD / SIP CALCULATOR</p>
+        <h1>SIP Calculator</h1>
+    </div>
+</header>
+
+<div class="sip-page">
+    <div class="sip-breadcrumb">🏠 Dashboard / <span>SIP Calculator</span></div>
+    <h1 class="sip-title">SIP Calculator</h1>
+    <p class="sip-subtitle">Calculate the hypothetical future value of monthly SIP investments or a one-time lumpsum.</p>
+
+    <div class="sip-layout">
+        <section class="sip-card">
+            <div class="sip-card-title">
+                <div class="sip-icon">🧮</div>
+                <div><h2>Investment Calculator</h2><p>Select a mode and enter your values</p></div>
+            </div>
+
+            <div class="sip-mode-toggle">
+                <button type="button" class="sip-mode-btn active" id="monthlyModeBtn" aria-pressed="true">Monthly SIP</button>
+                <button type="button" class="sip-mode-btn" id="lumpsumModeBtn" aria-pressed="false">One-Time Lumpsum</button>
+            </div>
+
+            <div class="sip-field">
+                <label for="monthlyInvestment"><span id="investmentLabel" style="color:var(--text);font-size:12px;font-weight:600">Monthly Investment</span><span id="investmentUnit">₹ per month</span></label>
+                <input class="sip-input" type="number" id="monthlyInvestment" value="5000" min="500" max="10000000" step="500">
+            </div>
+
+            <div class="sip-field">
+                <label for="annualReturn">Expected Annual Return <span id="returnDisplay">12%</span></label>
+                <input class="sip-input" type="number" id="annualReturn" value="12" min="0" max="50" step="0.5">
+                <input class="sip-range" type="range" id="returnRange" min="0" max="50" step="0.5" value="12">
+                <div class="range-labels"><span>0%</span><span>25%</span><span>50%</span></div>
+            </div>
+
+            <div class="sip-field">
+                <label for="investmentYears">Investment Period <span id="yearsDisplay">10 years</span></label>
+                <input class="sip-input" type="number" id="investmentYears" value="10" min="1" max="40" step="1">
+                <input class="sip-range" type="range" id="yearsRange" min="1" max="40" value="10">
+                <div class="range-labels"><span>1 year</span><span>20 years</span><span>40 years</span></div>
+            </div>
+
+            <button class="sip-calculate" id="calculateSipBtn" type="button">Calculate SIP</button>
+            <button class="sip-reset" id="resetSipBtn" type="button">Reset</button>
+            <div class="sip-error" id="sipError" role="alert"></div>
+        </section>
+
+        <section class="sip-card">
+            <div class="result-main">
+                <div class="result-label">Estimated Future Value</div>
+                <div class="future-value" id="futureValue">₹0</div>
+                <div class="future-note" id="futureNote">Estimated value based on your inputs</div>
+            </div>
+
+            <div class="result-grid">
+                <div class="result-box"><span>Total Investment</span><strong id="totalInvestment">₹0</strong></div>
+                <div class="result-box returns"><span>Estimated Returns</span><strong id="estimatedReturns">₹0</strong></div>
+                <div class="result-box"><span>Investment Period</span><strong id="resultYears">0 years</strong></div>
+            </div>
+
+            <div class="breakdown">
+                <div class="breakdown-header"><strong>Investment Breakdown</strong><span id="breakdownPercent">0% / 0%</span></div>
+                <div class="progress" aria-label="Investment and returns breakdown">
+                    <div class="investment-bar" id="investmentBar"></div>
+                    <div class="returns-bar" id="returnsBar"></div>
+                </div>
+                <div class="legend">
+                    <div class="legend-item"><span class="dot"></span>Invested: <strong id="legendInvestment">₹0</strong></div>
+                    <div class="legend-item"><span class="dot green"></span>Returns: <strong id="legendReturns">₹0</strong></div>
+                </div>
+            </div>
+
+            <div class="yearly">
+                <h3>Year-wise Growth</h3>
+                <div class="table-wrap">
+                    <table class="sip-table">
+                        <thead><tr><th>Year</th><th>Invested</th><th>Value</th><th>Returns</th></tr></thead>
+                        <tbody id="yearlyTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="sip-info">
+        <div class="info-card"><div class="info-icon">💰</div><h3>Regular Investing</h3><p>Invest a fixed amount every month and estimate how your contributions may grow over time.</p></div>
+        <div class="info-card"><div class="info-icon">📈</div><h3>Compounding</h3><p>Explore hypothetical growth using your expected annual return and monthly compounding.</p></div>
+        <div class="info-card"><div class="info-icon">🎯</div><h3>Understand Your Plan</h3><p>Change the amount, return and time period to compare different investment scenarios.</p></div>
+    </div>
+
+    <div class="disclaimer"><strong>⚠ Educational Disclaimer:</strong> This calculator is for educational and hypothetical calculation purposes only. Returns are not guaranteed. This application does not execute actual investments or transactions.</div>
+</div>
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const monthlyInput = $("monthlyInvestment");
+const returnInput = $("annualReturn");
+const returnRange = $("returnRange");
+const yearsInput = $("investmentYears");
+const yearsRange = $("yearsRange");
+
+let investmentMode = "monthly";
+
+function currency(value) {
+    return new Intl.NumberFormat("en-IN", {
+        style: "currency", currency: "INR", maximumFractionDigits: 0
+    }).format(Number.isFinite(value) ? value : 0);
+}
+
+function updateInputDisplays() {
+    const rate = Number(returnInput.value) || 0;
+    const years = Number(yearsInput.value) || 1;
+    $("returnDisplay").textContent = `${rate}%`;
+    $("yearsDisplay").textContent = `${years} ${years === 1 ? "year" : "years"}`;
+}
+
+function setInvestmentMode(mode) {
+    investmentMode = mode;
+
+    $("monthlyModeBtn").classList.toggle("active", mode === "monthly");
+    $("lumpsumModeBtn").classList.toggle("active", mode === "lumpsum");
+    $("monthlyModeBtn").setAttribute("aria-pressed", String(mode === "monthly"));
+    $("lumpsumModeBtn").setAttribute("aria-pressed", String(mode === "lumpsum"));
+
+    $("investmentLabel").textContent =
+        mode === "monthly" ? "Monthly Investment" : "One-Time Investment";
+    $("investmentUnit").textContent =
+        mode === "monthly" ? "₹ per month" : "₹ one time";
+    $("calculateSipBtn").textContent =
+        mode === "monthly" ? "Calculate SIP" : "Calculate Lumpsum";
+
+    monthlyInput.min = mode === "monthly" ? "500" : "500";
+    monthlyInput.max = "10000000";
+    monthlyInput.step = "500";
+    monthlyInput.value = mode === "monthly" ? "5000" : "50000";
+
+    $("sipError").style.display = "none";
+    calculateInvestment();
+}
+
+$("monthlyModeBtn").addEventListener("click", () => setInvestmentMode("monthly"));
+$("lumpsumModeBtn").addEventListener("click", () => setInvestmentMode("lumpsum"));
+
+returnRange.addEventListener("input", () => {
+    returnInput.value = returnRange.value;
+    updateInputDisplays();
+    calculateInvestment();
+});
+
+returnInput.addEventListener("input", () => {
+    let v = Number(returnInput.value);
+    if (!Number.isFinite(v)) return;
+    v = Math.min(50, Math.max(0, v));
+    returnRange.value = v;
+    updateInputDisplays();
+    calculateInvestment();
+});
+
+yearsRange.addEventListener("input", () => {
+    yearsInput.value = yearsRange.value;
+    updateInputDisplays();
+    calculateInvestment();
+});
+
+yearsInput.addEventListener("input", () => {
+    let v = Number(yearsInput.value);
+    if (!Number.isFinite(v)) return;
+    v = Math.round(Math.min(40, Math.max(1, v)));
+    yearsRange.value = v;
+    updateInputDisplays();
+    calculateInvestment();
+});
+
+monthlyInput.addEventListener("input", () => {
+    if (monthlyInput.value !== "") calculateInvestment();
+});
+
+/*
+ * SIP: contributions assumed at the beginning of each month.
+ * Lumpsum: one initial investment, compounded monthly.
+ */
+function calculateValue(amount, annualReturn, years, mode) {
+    const months = years * 12;
+    const monthlyRate = annualReturn / 100 / 12;
+
+    let futureValue;
+    let totalInvestment;
+
+    if (mode === "lumpsum") {
+        totalInvestment = amount;
+        futureValue = amount * Math.pow(1 + monthlyRate, months);
+    } else {
+        totalInvestment = amount * months;
+        if (monthlyRate === 0) {
+            futureValue = totalInvestment;
+        } else {
+            futureValue = amount *
+                ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) *
+                (1 + monthlyRate);
+        }
+    }
+
+    return {
+        amount,
+        annualReturn,
+        years,
+        mode,
+        totalInvestment,
+        futureValue,
+        estimatedReturns: futureValue - totalInvestment
+    };
+}
+
+function renderYearlyTable(amount, annualReturn, years, mode) {
+    const tbody = $("yearlyTableBody");
+    tbody.replaceChildren();
+
+    for (let year = 1; year <= years; year++) {
+        const data = calculateValue(amount, annualReturn, year, mode);
+        const row = document.createElement("tr");
+        [
+            `Year ${year}`,
+            currency(data.totalInvestment),
+            currency(data.futureValue),
+            currency(data.estimatedReturns)
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+        tbody.appendChild(row);
+    }
+}
+
+function renderResult(data) {
+    const invested = data.totalInvestment;
+    const future = data.futureValue;
+    const returns = data.estimatedReturns;
+    const years = data.years;
+
+    $("futureValue").textContent = currency(future);
+    $("futureNote").textContent = data.mode === "monthly"
+        ? `${currency(data.amount)} invested monthly • ${data.annualReturn}% expected annual return`
+        : `${currency(data.amount)} invested once • ${data.annualReturn}% expected annual return`;
+
+    $("totalInvestment").textContent = currency(invested);
+    $("estimatedReturns").textContent = currency(returns);
+    $("resultYears").textContent = `${years} ${years === 1 ? "year" : "years"}`;
+    $("legendInvestment").textContent = currency(invested);
+    $("legendReturns").textContent = currency(returns);
+
+    const total = Math.max(future, 0);
+    const investmentPercent = total > 0
+        ? Math.min(100, Math.max(0, invested / total * 100))
+        : 100;
+    const returnsPercent = 100 - investmentPercent;
+
+    $("investmentBar").style.width = `${investmentPercent}%`;
+    $("returnsBar").style.width = `${returnsPercent}%`;
+    $("breakdownPercent").textContent =
+        `${investmentPercent.toFixed(0)}% / ${returnsPercent.toFixed(0)}%`;
+
+    renderYearlyTable(data.amount, data.annualReturn, years, data.mode);
+}
+
+function calculateInvestment() {
+    const error = $("sipError");
+    error.style.display = "none";
+    error.textContent = "";
+
+    const amount = Number(monthlyInput.value);
+    const annualReturn = Number(returnInput.value);
+    const years = Number(yearsInput.value);
+
+    if (monthlyInput.value.trim() === "" || !Number.isFinite(amount) || amount < 500 || amount > 10000000) {
+        error.textContent = "Investment amount must be between ₹500 and ₹1,00,00,000.";
+        error.style.display = "block";
+        return;
+    }
+
+    if (!Number.isFinite(annualReturn) || annualReturn < 0 || annualReturn > 50) {
+        error.textContent = "Annual return must be between 0% and 50%.";
+        error.style.display = "block";
+        return;
+    }
+
+    if (!Number.isInteger(years) || years < 1 || years > 40) {
+        error.textContent = "Investment period must be between 1 and 40 whole years.";
+        error.style.display = "block";
+        return;
+    }
+
+    const result = calculateValue(amount, annualReturn, years, investmentMode);
+    renderResult(result);
+}
+
+$("calculateSipBtn").addEventListener("click", calculateInvestment);
+
+$("resetSipBtn").addEventListener("click", () => {
+    monthlyInput.value = investmentMode === "monthly" ? 5000 : 50000;
+    returnInput.value = 12;
+    returnRange.value = 12;
+    yearsInput.value = 10;
+    yearsRange.value = 10;
+    updateInputDisplays();
+    calculateInvestment();
+});
+
+
+
+updateInputDisplays();
+calculateInvestment();
+</script>
+</body>
+</html>

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
+    <title>Market Screener | SmartInvest</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .screener-page{max-width:1400px;margin:0 auto}
+        .sc-breadcrumb{font-size:13px;color:var(--muted,#94a3b8);margin:0 0 10px}
+        .sc-breadcrumb span{color:var(--primary,#5b8cff)}
+        .sc-heading{margin:0 0 24px}
+        .sc-heading h2{font-size:30px;margin:0 0 8px}
+        .sc-heading p{color:var(--muted,#94a3b8);margin:0;line-height:1.6}
+        .sc-card{background:var(--panel,#111b2b);border:1px solid var(--border,rgba(148,163,184,.16));border-radius:16px}
+        .sc-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+        .sc-stat{padding:19px}
+        .sc-stat small{display:block;color:var(--muted,#94a3b8);font-size:12px;margin-bottom:8px}
+        .sc-stat strong{font-size:22px}
+        .sc-up{color:var(--green,#43d19e)}
+        .sc-down{color:var(--red,#ff7373)}
+        .sc-filters{padding:19px;margin-bottom:17px}
+        .sc-filter-grid{display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(3,minmax(130px,1fr)) auto;gap:12px;align-items:end}
+        .sc-control label{display:block;color:var(--muted,#94a3b8);font-size:12px;margin-bottom:7px}
+        .sc-control input,.sc-control select{box-sizing:border-box;width:100%;height:42px;padding:0 12px;border:1px solid var(--border,rgba(148,163,184,.2));border-radius:9px;background:var(--panel,#111b2b);color:var(--text,#e5edf8);font:inherit;outline:none}
+        .sc-control input:focus,.sc-control select:focus{border-color:var(--primary,#5b8cff)}
+        .sc-control select option{background:#111b2b;color:#e5edf8}
+        .sc-button{height:42px;padding:0 17px;border:0;border-radius:9px;background:var(--primary,#5b8cff);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+        .sc-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 19px;border-bottom:1px solid var(--border,rgba(148,163,184,.15))}
+        .sc-toolbar h3{font-size:17px;margin:0}
+        .sc-toolbar p{color:var(--muted,#94a3b8);font-size:12px;margin:5px 0 0}
+        .sc-status{font-size:12px;color:var(--muted,#94a3b8);text-align:right}
+        .sc-table-wrap{overflow:auto}
+        .sc-table{width:100%;min-width:850px;border-collapse:collapse}
+        .sc-table th,.sc-table td{padding:13px 16px;text-align:right;border-bottom:1px solid var(--border,rgba(148,163,184,.12));font-size:13px;white-space:nowrap}
+        .sc-table th{color:var(--muted,#94a3b8);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+        .sc-table th:first-child,.sc-table td:first-child{text-align:left}
+        .sc-table tbody tr:hover{background:rgba(255,255,255,.025)}
+        .sc-symbol{font-weight:750}
+        .sc-company{display:block;color:var(--muted,#94a3b8);font-size:11px;margin-top:3px}
+        .sc-sector{color:var(--muted,#94a3b8)}
+        .sc-change{font-weight:700}
+        .sc-empty{padding:35px!important;text-align:center!important;color:var(--muted,#94a3b8)!important}
+        .sc-foot{padding:13px 17px;color:var(--muted,#94a3b8);font-size:11px;line-height:1.5}
+        .sc-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 17px;border-top:1px solid var(--border,rgba(148,163,184,.14));color:var(--muted,#94a3b8);font-size:12px}
+        .sc-pages{display:flex;gap:7px}
+        .sc-page-btn{min-width:34px;height:32px;border:1px solid var(--border,rgba(148,163,184,.18));border-radius:8px;background:transparent;color:var(--text,#e5edf8);cursor:pointer}
+        .sc-page-btn:disabled{opacity:.45;cursor:default}
+        @media(max-width:1000px){.sc-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sc-filter-grid .sc-button{width:100%}}
+        @media(max-width:700px){.sc-summary{grid-template-columns:1fr}.sc-filter-grid{grid-template-columns:1fr}.sc-toolbar{align-items:flex-start;flex-direction:column}.sc-status{text-align:left}.sc-heading h2{font-size:25px}}
+    /* Market Screener layout fix */
+body {
+    overflow-x: hidden;
+}
+
+.sidebar {
+    width: 260px;
+    flex-shrink: 0;
+}
+
+.main.screener-page {
+    width: calc(100% - 260px);
+    max-width: none;
+    min-width: 0;
+    margin-left: 260px;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.main.screener-page > * {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.sc-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+@media (max-width: 768px) {
+    .main.screener-page {
+        width: 100%;
+        margin-left: 0;
+        padding: 16px;
+    }
+}
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-logo">S</div>
+            <div>
+                <h2>SmartInvest</h2>
+                <span>Investment Intelligence</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span>Dashboard</span>
+            </a>
+
+            <div class="nav-group">
+                <a href="stock-analysis.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span>Stock Analysis</span>
+                    <span class="arrow">⌄</span>
+                </a>
+                <div class="submenu">
+                    <a href="stock-analysis.html#companyProfile">Company Profile</a>
+                    <a href="stock-analysis.html#currentPriceSection">Current Price</a>
+                    <a href="stock-analysis.html#fundamentals">Fundamentals</a>
+                    <a href="stock-analysis.html#historicalCharts">Historical Charts</a>
+                </div>
+            </div>
+
+            <a href="mutual-funds.html" class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>Mutual Funds &amp; </span>
+            </a>
+
+            <a href="sip-calculator.html" class="nav-item">
+                <span class="nav-icon">🧮</span>
+                <span>SIP Calculator</span>
+            </a>
+
+            <a href="market-screener.html" class="nav-item active" aria-current="page">
+                <span class="nav-icon">🔎</span>
+                <span>Market Screener</span>
+            </a>
+
+            <a href="watchlist.html" class="nav-item">
+                <span class="nav-icon">⭐</span>
+                <span>Watchlist</span>
+            </a>
+
+            <a href="news.html" class="nav-item">
+                <span class="nav-icon">📰</span>
+                <span>Financial News</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="connection"><span></span>Market Data Connected</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main screener-page">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="page-title">
+                <span>DASHBOARD / MARKET SCREENER</span>
+                <h1>Market Screener</h1>
+            </div>
+            <div class="topbar-right"></div>
+        </header>
+
+        <p class="sc-breadcrumb">Dashboard / <span>Market Screener</span></p>
+
+        <section class="sc-heading">
+            <h2>Market Screener</h2>
+            <p>Filter and compare stocks using the criteria that matter to you.</p>
+        </section>
+
+        <!-- SUMMARY CARDS -->
+        <section class="sc-summary" aria-label="Market overview">
+            <div class="sc-card sc-stat">
+                <small>Stocks shown</small>
+                <strong id="stockCount">—</strong>
+            </div>
+            <div class="sc-card sc-stat">
+                <small>Positive movers in results</small>
+                <strong class="sc-up" id="positiveCount">—</strong>
+            </div>
+            <div class="sc-card sc-stat">
+                <small>Negative movers in results</small>
+                <strong class="sc-down" id="negativeCount">—</strong>
+            </div>
+        </section>
+
+        <!-- FILTERS -->
+        <form class="sc-card sc-filters" id="filterForm">
+            <div class="sc-filter-grid">
+
+                <div class="sc-control">
+                    <label for="sectorFilter">Sector</label>
+                    <select id="sectorFilter">
+                        <option value="">All sectors</option>
+                    </select>
+                </div>
+
+                <div class="sc-control">
+                    <label for="changeFilter">Daily change</label>
+                    <select id="changeFilter">
+                        <option value="all">Any movement</option>
+                        <option value="gainers">Gainers only</option>
+                        <option value="losers">Losers only</option>
+                    </select>
+                </div>
+
+                <div class="sc-control">
+                    <label for="sortBy">Sort results</label>
+                    <select id="sortBy">
+                        <option value="marketCap">Market cap: high to low</option>
+                        <option value="changePercent">Daily change: high to low</option>
+                        <option value="price">Price: high to low</option>
+                        <option value="symbol">Symbol: A to Z</option>
+                    </select>
+                </div>
+
+                <button class="sc-button" type="submit">Apply filters</button>
+            </div>
+        </form>
+
+        <!-- RESULTS TABLE -->
+        <section class="sc-card" aria-labelledby="resultsHeading">
+            <div class="sc-toolbar">
+                <div>
+                    <h3 id="resultsHeading">Stocks matching your screen</h3>
+                    <p>Use the filters above to find stocks.</p>
+                </div>
+                <div class="sc-status" id="dataStatus" aria-live="polite">Loading market data…</div>
+            </div>
+
+            <div class="sc-table-wrap">
+                <table class="sc-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Company</th>
+                            <th scope="col">Price</th>
+                            <th scope="col">Change</th>
+                            <th scope="col">Change %</th>
+                            <th scope="col">Volume</th>
+                            <th scope="col">Market cap</th>
+                            <th scope="col">Sector</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stockRows">
+                        <tr><td class="sc-empty" colspan="7">Loading stocks…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="sc-pagination">
+                <span id="pageLabel">Showing 0 stocks</span>
+                <div class="sc-pages">
+                    <button class="sc-page-btn" type="button" id="previousPage" aria-label="Previous page" disabled>‹</button>
+                    <button class="sc-page-btn" type="button" id="nextPage" aria-label="Next page" disabled>›</button>
+                </div>
+            </div>
+
+            <div class="sc-foot" id="dataNote">
+                Market data may be delayed. Figures are for informational and educational purposes only.
+            </div>
+        </section>
+    </main>
+
+    <script>
+    (() => {
+        'use strict';
+
+        const demoStocks = [
+            {symbol:'RELIANCE',name:'Reliance Industries',price:2941.25,change:18.40,changePercent:.63,volume:5423100,marketCap:19900000000000,sector:'Energy'},
+            {symbol:'TCS',name:'Tata Consultancy Services',price:3892.10,change:-21.30,changePercent:-.54,volume:1240500,marketCap:14100000000000,sector:'Technology'},
+            {symbol:'HDFCBANK',name:'HDFC Bank',price:1684.75,change:12.65,changePercent:.76,volume:6832100,marketCap:12800000000000,sector:'Financial Services'},
+            {symbol:'INFY',name:'Infosys',price:1512.40,change:24.10,changePercent:1.62,volume:4133200,marketCap:6270000000000,sector:'Technology'},
+            {symbol:'ICICIBANK',name:'ICICI Bank',price:1241.80,change:-8.20,changePercent:-.66,volume:3721200,marketCap:8720000000000,sector:'Financial Services'},
+            {symbol:'ITC',name:'ITC',price:438.55,change:3.35,changePercent:.77,volume:5932100,marketCap:5470000000000,sector:'Consumer Goods'},
+            {symbol:'SBIN',name:'State Bank of India',price:822.30,change:7.85,changePercent:.96,volume:8312200,marketCap:7330000000000,sector:'Financial Services'},
+            {symbol:'BHARTIARTL',name:'Bharti Airtel',price:1732.00,change:-11.50,changePercent:-.66,volume:2214500,marketCap:9810000000000,sector:'Telecommunications'},
+            {symbol:'LT',name:'Larsen & Toubro',price:3568.90,change:31.25,changePercent:.88,volume:1143200,marketCap:4910000000000,sector:'Industrials'},
+            {symbol:'TATAMOTORS',name:'Tata Motors',price:982.45,change:-6.80,changePercent:-.69,volume:4932100,marketCap:3620000000000,sector:'Automotive'},
+            {symbol:'HINDUNILVR',name:'Hindustan Unilever',price:2416.60,change:9.70,changePercent:.40,volume:825400,marketCap:5670000000000,sector:'Consumer Goods'},
+            {symbol:'WIPRO',name:'Wipro',price:518.20,change:-4.15,changePercent:-.79,volume:1823400,marketCap:2700000000000,sector:'Technology'}
+        ];
+
+        const state = {
+            stocks: [],
+            filtered: [],
+            page: 1,
+            pageSize: 10,
+            sort: 'marketCap'
+        };
+
+        const rowsEl = document.getElementById('stockRows');
+
+        const formatINR = value =>
+            Number.isFinite(Number(value))
+                ? new Intl.NumberFormat('en-IN', {
+                    style: 'currency',
+                    currency: 'INR',
+                    maximumFractionDigits: 2
+                }).format(Number(value))
+                : '—';
+
+        const formatVolume = value =>
+            Number.isFinite(Number(value))
+                ? new Intl.NumberFormat('en-IN', {
+                    notation: 'compact',
+                    maximumFractionDigits: 1
+                }).format(Number(value))
+                : '—';
+
+        const formatCap = value =>
+            Number.isFinite(Number(value))
+                ? '₹' + new Intl.NumberFormat('en-IN', {
+                    notation: 'compact',
+                    maximumFractionDigits: 1
+                }).format(Number(value))
+                : '—';
+
+        function setStatus(message) {
+            document.getElementById('dataStatus').textContent = message;
+        }
+
+        function first(obj, keys) {
+            for (const key of keys) {
+                if (obj && obj[key] !== undefined && obj[key] !== null && obj[key] !== '') {
+                    return obj[key];
+                }
+            }
+            return null;
+        }
+
+        function normalizeStock(stock) {
+            const symbol = first(stock, ['symbol','ticker','tradingsymbol','name']);
+            if (!symbol) return null;
+
+            const price = Number(first(stock, ['price','currentPrice','lastPrice','ltp']));
+            const change = Number(first(stock, ['change','priceChange','netChange']));
+            let changePercent = Number(first(stock, ['changePercent','change_percentage','percentChange','pChange']));
+
+            if (!Number.isFinite(changePercent) && Number.isFinite(change) && Number.isFinite(price) && price !== change) {
+                changePercent = change / (price - change) * 100;
+            }
+
+            return {
+                symbol: String(symbol).toUpperCase(),
+                name: String(first(stock, ['companyName','company','name']) || symbol),
+                price,
+                change: Number.isFinite(change) ? change : 0,
+                changePercent: Number.isFinite(changePercent) ? changePercent : 0,
+                volume: Number(first(stock, ['volume','tradedVolume'])),
+                marketCap: Number(first(stock, ['marketCap','market_cap','marketCapitalization'])),
+                sector: String(first(stock, ['sector','industry']) || 'Other')
+            };
+        }
+
+        function safeArray(data) {
+            const arr = Array.isArray(data)
+                ? data
+                : data && (data.stocks || data.results || data.data || data.items);
+
+            return Array.isArray(arr)
+                ? arr.map(normalizeStock).filter(Boolean)
+                : [];
+        }
+
+        async function loadStocks() {
+            setStatus('Loading market data…');
+
+            try {
+                const response = await fetch('/api/screener', {
+                    headers: { Accept: 'application/json' }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API returned ${response.status}`);
+                }
+
+                const data = await response.json();
+                const stocks = safeArray(data);
+
+                if (!stocks.length) {
+                    throw new Error('No stock list returned');
+                }
+
+                state.stocks = stocks;
+                document.getElementById('dataNote').textContent =
+                    'Market data may be delayed. Figures are for informational and educational purposes only.';
+                setStatus('Data loaded from the market screener service');
+            } catch (error) {
+                console.info('Market screener service unavailable; showing sample data.', error);
+                state.stocks = demoStocks.map(stock => ({ ...stock }));
+
+                document.getElementById('dataNote').textContent =
+                    'Sample data for interface demonstration only; it is not live market data. Connect /api/market-screener to show your service data.';
+                setStatus('Demo sample data');
+            }
+
+            populateSectors();
+            applyFilters();
+        }
+
+        function populateSectors() {
+            const select = document.getElementById('sectorFilter');
+            const selected = select.value;
+
+            const sectors = [...new Set(state.stocks.map(stock => stock.sector).filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b));
+
+            select.replaceChildren(new Option('All sectors', ''));
+
+            sectors.forEach(sector => {
+                select.add(new Option(sector, sector));
+            });
+
+            select.value = sectors.includes(selected) ? selected : '';
+        }
+
+        function applyFilters() {
+           const query = '';
+            const sector = document.getElementById('sectorFilter').value;
+            const movement = document.getElementById('changeFilter').value;
+            state.sort = document.getElementById('sortBy').value;
+
+            state.filtered = state.stocks.filter(stock =>
+               
+                (!sector || stock.sector === sector) &&
+                (movement === 'all' ||
+                    (movement === 'gainers' && stock.changePercent > 0) ||
+                    (movement === 'losers' && stock.changePercent < 0))
+            );
+
+            state.filtered.sort((a, b) => {
+                if (state.sort === 'symbol') {
+                    return a.symbol.localeCompare(b.symbol);
+                }
+                return (Number(b[state.sort]) || 0) - (Number(a[state.sort]) || 0);
+            });
+
+            state.page = 1;
+            render();
+        }
+
+        function render() {
+            const total = state.filtered.length;
+            const pageCount = Math.max(1, Math.ceil(total / state.pageSize));
+            state.page = Math.min(state.page, pageCount);
+
+            document.getElementById('stockCount').textContent = total;
+            document.getElementById('positiveCount').textContent =
+                state.filtered.filter(stock => stock.changePercent > 0).length;
+            document.getElementById('negativeCount').textContent =
+                state.filtered.filter(stock => stock.changePercent < 0).length;
+
+            const start = (state.page - 1) * state.pageSize;
+            const pageStocks = state.filtered.slice(start, start + state.pageSize);
+
+            rowsEl.replaceChildren();
+
+            if (!pageStocks.length) {
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.className = 'sc-empty';
+                td.colSpan = 7;
+                td.textContent = 'No stocks match these filters. Try changing your search or filters.';
+                tr.appendChild(td);
+                rowsEl.appendChild(tr);
+            }
+
+            for (const stock of pageStocks) {
+                const tr = document.createElement('tr');
+                const company = document.createElement('td');
+
+                const symbol = document.createElement('span');
+                symbol.className = 'sc-symbol';
+                symbol.textContent = stock.symbol;
+
+                const name = document.createElement('span');
+                name.className = 'sc-company';
+                name.textContent = stock.name;
+
+                company.append(symbol, name);
+                tr.appendChild(company);
+
+                const values = [
+                    formatINR(stock.price),
+                    `${stock.change > 0 ? '+' : ''}${formatINR(stock.change)}`,
+                    `${stock.changePercent > 0 ? '+' : ''}${Number(stock.changePercent).toFixed(2)}%`,
+                    formatVolume(stock.volume),
+                    formatCap(stock.marketCap),
+                    stock.sector
+                ];
+
+                values.forEach((value, index) => {
+                    const td = document.createElement('td');
+                    td.textContent = value;
+
+                    if (index === 2) {
+                        td.className = `sc-change ${stock.changePercent >= 0 ? 'sc-up' : 'sc-down'}`;
+                    }
+
+                    if (index === 5) td.className = 'sc-sector';
+                    tr.appendChild(td);
+                });
+
+                rowsEl.appendChild(tr);
+            }
+
+            const shownStart = total ? start + 1 : 0;
+            const shownEnd = Math.min(start + state.pageSize, total);
+
+            document.getElementById('pageLabel').textContent =
+                `Showing ${shownStart}–${shownEnd} of ${total} stocks`;
+
+            document.getElementById('previousPage').disabled = state.page <= 1;
+            document.getElementById('nextPage').disabled = state.page >= pageCount;
+        }
+
+        // Theme toggle
+       
+
+        // Filters
+        document.getElementById('filterForm').addEventListener('submit', event => {
+            event.preventDefault();
+            applyFilters();
+        });
+
+       
+        document.getElementById('sectorFilter').addEventListener('change', applyFilters);
+        document.getElementById('changeFilter').addEventListener('change', applyFilters);
+        document.getElementById('sortBy').addEventListener('change', applyFilters);
+
+        // Pagination
+        document.getElementById('previousPage').addEventListener('click', () => {
+            if (state.page > 1) {
+                state.page--;
+                render();
+            }
+        });
+
+        document.getElementById('nextPage').addEventListener('click', () => {
+            if (state.page < Math.ceil(state.filtered.length / state.pageSize)) {
+                state.page++;
+                render();
+            }
+        });
+
+        loadStocks();
+    })();
+    </script>
+</body>
+</html>

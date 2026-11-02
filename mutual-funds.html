@@ -1,0 +1,569 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mutual Funds | SmartInvest</title>
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+/* ===== PAGE LAYOUT ===== */
+.mf-page{max-width:1400px;margin:auto}
+.mf-intro,.mf-panel{
+  background:var(--panel,#111b2b);
+  border:1px solid var(--border,rgba(148,163,184,.16));
+  border-radius:16px;padding:24px;margin-bottom:20px
+}
+.mf-intro{
+  background:radial-gradient(circle at 85% 20%,rgba(91,140,255,.14),transparent 35%),var(--panel,#111b2b)
+}
+.mf-intro h2{font-size:28px;margin:8px 0}
+.mf-intro p,.mf-muted{
+  color:var(--muted,#94a3b8);font-size:13px;line-height:1.6
+}
+
+/* ===== TOPBAR ===== */
+.mf-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;width:100%;margin-bottom:25px
+}
+.mf-global-search{
+  display:flex;align-items:center;gap:12px;flex:1;min-width:0;
+  max-width:650px;padding:7px 9px 7px 17px;
+  border:1px solid var(--border,rgba(148,163,184,.16));
+  border-radius:17px;background:var(--panel,#111b2b)
+}
+.mf-search-icon{color:var(--muted,#94a3b8);font-size:22px}
+.mf-global-search input{
+  flex:1;min-width:0;border:0;outline:none;background:transparent;
+  color:var(--text,#e5edf8);font-size:14px
+}
+.mf-global-search input::placeholder{color:var(--muted,#94a3b8)}
+.mf-global-search button{
+  border:0;border-radius:11px;padding:11px 22px;
+  background:var(--primary,#5b8cff);color:white;
+  cursor:pointer;font-weight:600
+}
+
+/* ===== SEARCH ===== */
+.mf-search-form{display:flex;gap:10px;margin-top:20px}
+.mf-search-form input{
+  flex:1;min-width:0;height:46px;padding:0 14px;
+  border-radius:9px;border:1px solid var(--border,rgba(148,163,184,.2));
+  background:#0b1728;color:white;font-size:13px
+}
+.mf-btn{
+  border:0;border-radius:9px;padding:0 20px;
+  background:var(--primary,#5b8cff);color:#fff;
+  font-weight:600;cursor:pointer;min-height:44px
+}
+.mf-btn:disabled{opacity:.6;cursor:wait}
+.mf-message{
+  display:none;padding:12px 15px;
+  border:1px solid rgba(91,140,255,.2);border-radius:9px;
+  color:#91b0ff;margin:16px 0;font-size:12px
+}
+.mf-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.mf-result{
+  padding:15px;border:1px solid var(--border,rgba(148,163,184,.16));
+  border-radius:11px;background:rgba(255,255,255,.02);
+  cursor:pointer;color:var(--text,#e5edf8);text-align:left
+}
+.mf-result:hover{border-color:var(--primary,#5b8cff)}
+.mf-result strong{display:block;font-size:13px;line-height:1.5}
+.mf-result small{display:block;margin-top:6px;color:var(--muted,#94a3b8);font-size:11px}
+.mf-empty{padding:22px;text-align:center;color:var(--muted,#94a3b8);font-size:13px}
+[hidden]{display:none!important}
+
+/* ===== FUND DETAILS ===== */
+.mf-fund-title{
+  display:flex;justify-content:space-between;
+  align-items:flex-start;gap:16px;flex-wrap:wrap
+}
+.mf-fund-title h2{font-size:22px;margin:7px 0}
+.mf-tag{
+  font-size:10px;padding:6px 9px;border-radius:7px;
+  background:rgba(91,140,255,.12);color:#91b0ff
+}
+.mf-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.mf-stat{
+  padding:17px;border-radius:11px;
+  background:rgba(255,255,255,.025);
+  border:1px solid var(--border,rgba(148,163,184,.12))
+}
+.mf-stat span{display:block;color:var(--muted,#94a3b8);font-size:11px}
+.mf-stat strong{display:block;margin-top:8px;font-size:22px;overflow-wrap:anywhere}
+.mf-table-wrap{overflow-x:auto}
+.mf-table{width:100%;border-collapse:collapse;min-width:520px}
+.mf-table th,.mf-table td{
+  text-align:left;padding:14px 12px;
+  border-bottom:1px solid var(--border,rgba(148,163,184,.14));font-size:12px
+}
+.mf-table th{color:var(--muted,#94a3b8);font-weight:600}
+.mf-table td:last-child,.mf-table th:last-child{text-align:right}
+.mf-return{font-weight:700}
+.mf-note{font-size:11px;color:var(--muted,#94a3b8);line-height:1.6;margin-top:16px}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1000px){
+  .mf-topbar{flex-wrap:wrap}
+  .mf-global-search{order:2;flex-basis:100%;max-width:none}
+}
+@media(max-width:800px){
+  .mf-results{grid-template-columns:1fr}
+  .mf-intro,.mf-panel{padding:18px}
+  .mf-intro h2{font-size:24px}
+}
+@media(max-width:520px){
+  .mf-search-form{flex-direction:column}
+  .mf-search-form .mf-btn{width:100%}
+  .mf-stats{grid-template-columns:1fr}
+  .mf-fund-title h2{font-size:19px}
+  .mf-top-icon{width:42px;height:42px}
+  .mf-global-search button{padding:10px 13px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-logo">S</div>
+    <div>
+      <h2>SmartInvest</h2>
+      <span>Investment Intelligence</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="index.html" class="nav-item">
+      <span class="nav-icon">🏠</span><span>Dashboard</span>
+    </a>
+
+    <div class="nav-group">
+      <a href="stock-analysis.html" class="nav-item">
+        <span class="nav-icon">📈</span>
+        <span>Stock Analysis</span>
+        <span class="arrow">⌄</span>
+      </a>
+      <div class="submenu">
+        <a href="stock-analysis.html#companyProfile">Company Profile</a>
+        <a href="stock-analysis.html#currentPriceSection">Current Price</a>
+        <a href="stock-analysis.html#fundamentals">Fundamentals</a>
+        <a href="stock-analysis.html#historicalCharts">Historical Charts</a>
+      </div>
+    </div>
+
+    <a href="mutual-funds.html" class="nav-item active" aria-current="page">
+      <span class="nav-icon">📊</span><span>Mutual Funds &amp;</span>
+    </a>
+    <a href="sip-calculator.html" class="nav-item">
+      <span class="nav-icon">🧮</span><span>SIP Calculator</span>
+    </a>
+    <a href="market-screener.html" class="nav-item">
+      <span class="nav-icon">🔎</span><span>Market Screener</span>
+    </a>
+    <a href="watchlist.html" class="nav-item">
+      <span class="nav-icon">⭐</span><span>Watchlist</span>
+    </a>
+    <a href="news.html" class="nav-item">
+      <span class="nav-icon">📰</span><span>Financial News</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="connection"><span></span>Market Data Connected</div>
+  </div>
+</aside>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="main">
+
+  <!-- Dashboard-style topbar -->
+  <header class="mf-topbar">
+    <form class="mf-global-search" id="globalSearchForm">
+      <span class="mf-search-icon">⌕</span>
+      <input
+        id="globalSearch"
+        type="search"
+        placeholder="Search funds... e.g. SBI Contra"
+        aria-label="Search mutual funds"
+      >
+      <button type="submit">Search</button>
+    </form>
+  </header>
+
+  <div class="mf-page">
+
+    <section class="mf-intro">
+      <div class="mf-muted">INVESTMENT RESEARCH</div>
+      <h2>Explore Mutual Funds</h2>
+      <p>Search for an Indian mutual fund to view its latest NAV, historical annual returns and investor folio information where available.</p>
+
+      <form class="mf-search-form" id="fundSearchForm">
+        <input
+          id="fundSearch"
+          type="search"
+          placeholder="Search by fund name or scheme code…"
+          autocomplete="off"
+          required
+        >
+        <button class="mf-btn" id="searchButton" type="submit">Search Funds</button>
+      </form>
+    </section>
+
+    <div class="mf-message" id="message" role="status" aria-live="polite"></div>
+
+    <section class="mf-panel" id="searchPanel" hidden>
+      <h2>Search results</h2>
+      <p class="mf-muted">Select a scheme to view its details.</p>
+      <div class="mf-results" id="searchResults"></div>
+    </section>
+
+    <section class="mf-panel" id="fundDetails" hidden>
+      <div class="mf-fund-title">
+        <div>
+          <div class="mf-muted" id="schemeCode">SCHEME DETAILS</div>
+          <h2 id="fundName">Mutual Fund</h2>
+          <p class="mf-muted" id="fundMeta"></p>
+        </div>
+        <span class="mf-tag">MUTUAL FUND</span>
+      </div>
+
+      <div class="mf-stats">
+        <div class="mf-stat">
+          <span>Latest NAV</span>
+          <strong id="fundNav">—</strong>
+          <p class="mf-muted" id="navDate">NAV date unavailable</p>
+        </div>
+
+        <div class="mf-stat">
+          <span>Investor count / folios</span>
+          <strong id="investorCount">Not available</strong>
+          <p class="mf-muted" id="investorMessage">Shown only when a verified source provides the count.</p>
+        </div>
+      </div>
+
+      <h3>Annualised returns</h3>
+      <p class="mf-muted">Annualised return (CAGR) calculated from historical NAV, where data is available.</p>
+
+      <div class="mf-table-wrap">
+        <table class="mf-table">
+          <thead>
+            <tr>
+              <th>Period</th>
+              <th>Annual return</th>
+              <th>Historical data</th>
+            </tr>
+          </thead>
+          <tbody id="returnsRows">
+            <tr><td colspan="3">Search and select a fund to load returns.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="mf-note" id="dataNote">Returns are calculated from available historical NAV values. Past performance does not guarantee future returns.</p>
+    </section>
+
+  </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const API_BASE = 'http://127.0.0.1:5000';
+
+  const form = document.getElementById('fundSearchForm');
+  const input = document.getElementById('fundSearch');
+  const button = document.getElementById('searchButton');
+  const message = document.getElementById('message');
+  const searchPanel = document.getElementById('searchPanel');
+  const searchResults = document.getElementById('searchResults');
+  const details = document.getElementById('fundDetails');
+
+  const globalSearchForm = document.getElementById('globalSearchForm');
+  const globalSearch = document.getElementById('globalSearch');
+
+  function showMessage(text) {
+    message.textContent = text;
+    message.style.display = 'block';
+  }
+
+  function formatNav(value) {
+    if (value === null || value === undefined || value === '') return '—';
+
+    const n = Number(value);
+    return Number.isFinite(n)
+      ? '₹' + n.toLocaleString('en-IN', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 4
+        })
+      : '—';
+  }
+
+  function formatPercent(value) {
+    if (value === null || value === undefined || value === '' ||
+        !Number.isFinite(Number(value))) return '—';
+
+    const n = Number(value);
+    return (n > 0 ? '+' : '') + n.toFixed(2) + '%';
+  }
+
+  function makeText(tag, text, className) {
+    const el = document.createElement(tag);
+    el.textContent = text ?? '';
+    if (className) el.className = className;
+    return el;
+  }
+
+  async function fetchJson(url) {
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' }
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.error || `Request failed (${response.status}).`);
+    }
+
+    return data;
+  }
+
+  async function searchFunds(query) {
+    const data = await fetchJson(
+      `${API_BASE}/api/mutual-fund/search?query=${encodeURIComponent(query)}`
+    );
+
+    return Array.isArray(data.results) ? data.results : [];
+  }
+
+  function renderSearchResults(results) {
+    searchResults.replaceChildren();
+
+    if (!results.length) {
+      searchResults.append(
+        makeText('div', 'No matching schemes found. Try another fund name or scheme code.', 'mf-empty')
+      );
+      searchPanel.hidden = false;
+      return;
+    }
+
+    results.forEach(fund => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'mf-result';
+
+      item.append(
+        makeText('strong', fund.name || 'Mutual Fund'),
+        makeText(
+          'small',
+          `Scheme code: ${fund.schemeCode || '—'} · NAV: ${formatNav(fund.nav)}`
+        ),
+        makeText(
+          'small',
+          [fund.plan, fund.option, fund.date].filter(Boolean).join(' · ')
+        )
+      );
+
+      item.addEventListener('click', () => loadFund(fund));
+      searchResults.append(item);
+    });
+
+    searchPanel.hidden = false;
+  }
+
+  function renderReturns(returns) {
+    const tbody = document.getElementById('returnsRows');
+    tbody.replaceChildren();
+
+    [1, 2, 3, 4, 5].forEach(years => {
+      const value = returns ? returns[`${years}Y`] : null;
+      const available = value !== null && value !== undefined && value !== '';
+
+      const row = document.createElement('tr');
+
+      row.append(
+        makeText('td', `${years} year${years > 1 ? 's' : ''}`),
+        makeText('td', formatPercent(value), 'mf-return'),
+        makeText('td', available ? 'Calculated from NAV' : 'Unavailable')
+      );
+
+      tbody.append(row);
+    });
+  }
+
+  async function loadFund(fund) {
+    const schemeCode = fund.schemeCode;
+
+    if (!schemeCode) {
+      showMessage('This scheme does not have a valid scheme code.');
+      return;
+    }
+
+    details.hidden = false;
+
+    document.getElementById('fundName').textContent = fund.name || 'Mutual Fund';
+    document.getElementById('schemeCode').textContent = `SCHEME CODE: ${schemeCode}`;
+    document.getElementById('fundMeta').textContent =
+      [fund.plan, fund.option, fund.isin].filter(Boolean).join(' · ');
+
+    // Temporary values while details API is loading.
+    document.getElementById('fundNav').textContent = formatNav(fund.nav);
+    document.getElementById('navDate').textContent = 'Loading latest NAV…';
+    document.getElementById('investorCount').textContent = 'Not available';
+    document.getElementById('investorMessage').textContent =
+      'Shown only when a verified source provides the count.';
+    document.getElementById('dataNote').textContent = 'Loading historical NAV and returns…';
+
+    renderReturns(null);
+    details.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    try {
+      const data = await fetchJson(
+        `${API_BASE}/api/mutual-fund/details/${encodeURIComponent(schemeCode)}`
+      );
+
+      // Latest NAV and NAV date must come from the details API.
+      if (data.currentNAV !== null && data.currentNAV !== undefined) {
+        document.getElementById('fundNav').textContent = formatNav(data.currentNAV);
+      }
+
+      document.getElementById('navDate').textContent =
+        data.navDate ? `NAV date: ${data.navDate}` : 'NAV date unavailable';
+
+      renderReturns(data.returns || {});
+      renderHistory(data.history || []);
+      const historyRecords = Number(data.historyRecords || 0);
+
+document.getElementById('dataNote').textContent =
+  `Historical NAV records available: ${historyRecords.toLocaleString('en-IN')}. ` +
+  'Annualised returns are calculated from historical NAV. Past performance does not guarantee future returns.';
+
+      document.getElementById('investorCount').textContent =
+        data.investorCount === null || data.investorCount === undefined
+          ? 'Not available'
+          : Number(data.investorCount).toLocaleString('en-IN');
+
+      document.getElementById('investorMessage').textContent =
+        data.investorCountMessage ||
+        'Shown only when a verified source provides the count.';
+
+      document.getElementById('dataNote').textContent =
+        data.note ||
+        'Returns are calculated from available historical NAV values. Past performance does not guarantee future returns.';
+
+      showMessage(`Loaded details for ${data.name || fund.name || 'selected fund'}.`);
+    } catch (error) {
+      renderReturns(null);
+
+      // Do not leave the user thinking the search NAV is verified as latest.
+      document.getElementById('navDate').textContent =
+        fund.date ? `Search result NAV date: ${fund.date}` : 'Latest NAV unavailable';
+
+      document.getElementById('dataNote').textContent =
+        'Historical details could not be loaded. Check that the Flask backend is running and the details endpoint is available.';
+
+      showMessage(error.message || 'Unable to load mutual fund details.');
+    }
+  }
+
+  async function runSearch(query) {
+    const cleaned = query.trim();
+    if (!cleaned) return;
+
+    input.value = cleaned;
+    button.disabled = true;
+    button.textContent = 'Searching…';
+
+    searchPanel.hidden = true;
+    details.hidden = true;
+
+    showMessage(`Searching for "${cleaned}"…`);
+
+    try {
+      const results = await searchFunds(cleaned);
+      renderSearchResults(results);
+
+      showMessage(
+        results.length
+          ? `${results.length} matching scheme(s) found. Select a fund to view its details.`
+          : 'No matching funds found.'
+      );
+
+      searchPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (error) {
+      showMessage(
+        error.message ||
+        'Unable to search funds. Make sure the Flask backend is running.'
+      );
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Search Funds';
+    }
+  }
+
+  // Main fund search form.
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    runSearch(input.value);
+  });
+
+  // Dashboard-style topbar search uses the same mutual-fund search API.
+  globalSearchForm.addEventListener('submit', event => {
+    event.preventDefault();
+    runSearch(globalSearch.value);
+  });
+
+ 
+})();
+
+function renderHistory(history) {
+    const container = document.getElementById("historyContainer");
+
+    if (!container) {
+        console.error("historyContainer nahi mila");
+        return;
+    }
+
+    if (!Array.isArray(history) || history.length === 0) {
+        container.innerHTML = "<p>Historical NAV data available nahi hai.</p>";
+        return;
+    }
+
+    const allHistory = [...history].reverse();
+
+    container.innerHTML = `
+        <h3>Historical NAV History</h3>
+        <p>Total records: ${allHistory.length}</p>
+
+        <div style="max-height:500px; overflow:auto;">
+            <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                    <tr>
+                        <th style="padding:10px; text-align:left;">Date</th>
+                        <th style="padding:10px; text-align:right;">NAV (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${allHistory.map(item => `
+                        <tr>
+                            <td style="padding:10px;">${item.date}</td>
+                            <td style="padding:10px; text-align:right;">
+                                ₹${Number(item.nav).toFixed(3)}
+                            </td>
+                        </tr>
+                    `).join("")}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+</script>
+<div id="historyContainer"></div>
+</body>
+</html>

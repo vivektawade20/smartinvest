@@ -1,0 +1,763 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartInvest | Stock Analysis</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .stock-page { max-width: 1400px; }
+        .stock-search-panel {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .stock-search-panel input {
+            flex: 1;
+            height: 48px;
+            padding: 0 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            outline: none;
+            background: var(--panel);
+            color: white;
+        }
+        .stock-search-panel button {
+            padding: 0 22px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+        }
+        .resolved {
+            padding: 10px 14px;
+            border-radius: 9px;
+            margin-bottom: 18px;
+            background: rgba(36,212,125,.06);
+            border: 1px solid rgba(36,212,125,.12);
+            color: var(--green);
+            font-size: 11px;
+        }
+        .company-card {
+            padding: 28px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--panel);
+            margin-bottom: 22px;
+        }
+        .company-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .company-symbol {
+            display: inline-block;
+            margin-bottom: 8px;
+            color: #7898d7;
+            font-size: 12px;
+        }
+        .company-card h2 { font-size: 27px; }
+        .company-card p {
+            margin-top: 9px;
+            color: var(--muted);
+            line-height: 1.6;
+            font-size: 12px;
+        }
+        .exchange-badge {
+            height: fit-content;
+            padding: 7px 10px;
+            border-radius: 7px;
+            background: rgba(91,140,255,.1);
+            color: #8caeff;
+            font-size: 10px;
+        }
+        .price-panel {
+            padding: 25px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--panel);
+            margin-bottom: 22px;
+        }
+        .price-panel small { color: var(--muted); }
+        .big-price {
+            margin: 8px 0;
+            font-size: 36px;
+            font-weight: 800;
+        }
+        .price-change {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .stock-metrics {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+        .metric {
+            padding: 16px;
+            border-radius: 10px;
+            background: rgba(255,255,255,.025);
+            border: 1px solid var(--border);
+        }
+        .metric span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+        }
+        .metric strong {
+            display: block;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+        .fundamental-grid {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 12px;
+        }
+        @media(max-width:900px) {
+            .stock-metrics,
+            .fundamental-grid { grid-template-columns: repeat(2,1fr); }
+        }
+        @media(max-width:550px) {
+            .stock-search-panel { flex-direction: column; }
+            .stock-metrics,
+            .fundamental-grid { grid-template-columns: 1fr; }
+            .company-top { flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-logo">S</div>
+        <div>
+            <h2>SmartInvest</h2>
+            <span>Investment Intelligence</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item">
+            <span class="nav-icon">🏠</span>
+            <span>Dashboard</span>
+        </a>
+
+        <div class="nav-group">
+            <a href="stock-analysis.html" class="nav-item active">
+                <span class="nav-icon">📈</span>
+                <span>Stock Analysis</span>
+                <span class="arrow">⌃</span>
+            </a>
+            <div class="submenu">
+                <a href="#companyProfile">Company Profile</a>
+                <a href="#currentPriceSection">Current Price</a>
+                <a href="#fundamentals">Fundamentals</a>
+                <a href="#historicalCharts">Historical Charts</a>
+            </div>
+        </div>
+
+        <a href="mutual-funds.html" class="nav-item">
+            <span class="nav-icon">📊</span>
+            <span>Mutual Funds </span>
+        </a>
+        <a href="sip-calculator.html" class="nav-item">
+            <span class="nav-icon">🧮</span>
+            <span>SIP Calculator</span>
+        </a>
+        <a href="market-screener.html" class="nav-item">
+            <span class="nav-icon">🔎</span>
+            <span>Market Screener</span>
+        </a>
+        <a href="watchlist.html" class="nav-item">
+            <span class="nav-icon">⭐</span>
+            <span>Watchlist</span>
+        </a>
+        <a href="news.html" class="nav-item">
+            <span class="nav-icon">📰</span>
+            <span>Financial News</span>
+        </a>
+    </nav>
+</aside>
+
+<main class="main stock-page">
+    <header class="topbar">
+        <div class="page-title">
+            <span>DASHBOARD / STOCK ANALYSIS</span>
+            <h1>Stock Analysis</h1>
+        </div>
+
+        <div class="topbar-right">
+            <div class="global-search">
+                <span>⌕</span>
+                <input id="globalStockSearch" placeholder="Search stocks...">
+                <button type="button" onclick="searchFromTopbar()">Search</button>
+            </div>
+            
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="eyebrow">FIND A COMPANY</div>
+        <h2 style="margin:7px 0 15px;">Search Stock</h2>
+
+        <div class="stock-search-panel">
+            <input id="stockSearchPage"
+                   placeholder="Search TCS, Reliance, HDFC Bank, Infosys...">
+            <button type="button" id="analyzeBtn">Analyze Stock</button>
+        </div>
+
+        <div id="resolvedStock" class="resolved" style="display:none;"></div>
+    </section>
+
+    <section id="companyProfile" class="section">
+        <div class="eyebrow">COMPANY PROFILE</div>
+
+        <div class="company-card">
+            <div class="company-top">
+                <div>
+                    <span id="stockTicker" class="company-symbol">TCS.NS</span>
+                    <h2 id="companyName">Tata Consultancy Services</h2>
+                    <p>Company information and market profile for research and analysis.</p>
+                </div>
+                <div id="exchange" class="exchange-badge">NSE</div>
+            </div>
+
+            <div class="stock-metrics">
+                <div class="metric"><span>Sector</span><strong id="sector">—</strong></div>
+                <div class="metric"><span>Industry</span><strong id="industry">—</strong></div>
+                <div class="metric"><span>Country</span><strong id="country">—</strong></div>
+                <div class="metric"><span>Currency</span><strong id="currency">INR</strong></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="currentPriceSection" class="section">
+        <div class="eyebrow">CURRENT PRICE</div>
+        <h2 style="margin:7px 0 15px;">Market Price</h2>
+
+        <div class="price-panel">
+            <small>Current Market Price</small>
+            <div id="currentPrice" class="big-price">—</div>
+            <div id="priceChange" class="price-change">—</div>
+
+            <div class="stock-metrics">
+                <div class="metric"><span>Open</span><strong id="openPrice">—</strong></div>
+                <div class="metric"><span>Previous Close</span><strong id="previousClose">—</strong></div>
+                <div class="metric"><span>Day High</span><strong id="dayHigh">—</strong></div>
+                <div class="metric"><span>Day Low</span><strong id="dayLow">—</strong></div>
+                <div class="metric"><span>52 Week High</span><strong id="weekHigh">—</strong></div>
+                <div class="metric"><span>52 Week Low</span><strong id="weekLow">—</strong></div>
+                <div class="metric"><span>Volume</span><strong id="stockVolume">—</strong></div>
+                <div class="metric"><span>Market Cap</span><strong id="marketCap">—</strong></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="fundamentals" class="section">
+        <div class="eyebrow">FUNDAMENTAL ANALYSIS</div>
+        <h2 style="margin:7px 0 15px;">Key Fundamentals</h2>
+
+        <div class="panel">
+            <div class="fundamental-grid">
+                <div class="metric"><span>P/E Ratio</span><strong id="peRatio">—</strong></div>
+                <div class="metric"><span>EPS</span><strong id="stockEPS">—</strong></div>
+                <div class="metric"><span>Dividend Yield</span><strong id="stockDividend">—</strong></div>
+                <div class="metric"><span>Book Value</span><strong id="bookValue">—</strong></div>
+                <div class="metric"><span>Price / Book</span><strong id="priceToBook">—</strong></div>
+                <div class="metric"><span>Forward P/E</span><strong id="forwardPE">—</strong></div>
+                <div class="metric"><span>Beta</span><strong id="beta">—</strong></div>
+                <div class="metric"><span>Market</span><strong id="marketExchange">—</strong></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="historicalCharts" class="section">
+        <div class="section-header">
+            <div>
+                <div class="eyebrow">HISTORICAL CHARTS</div>
+                <h2>Historical Price</h2>
+            </div>
+
+            <select id="chartPeriod" class="dark-select">
+                <option value="1d">1 Day</option>
+                <option value="5d">5 Days</option>
+                <option value="1mo">1 Month</option>
+                <option value="3mo">3 Months</option>
+                <option value="6mo">6 Months</option>
+                <option value="1y" selected>1 Year</option>
+                <option value="2y">2 Years</option>
+                <option value="5y">5 Years</option>
+            </select>
+        </div>
+
+        <div class="panel">
+            <div class="chart-box">
+                <canvas id="stockChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div>
+            <strong>SmartInvest</strong>
+            <span>Investment Intelligence</span>
+        </div>
+        <p>Educational & informational platform</p>
+    </footer>
+</main>
+
+<script>
+"use strict";
+
+const API_BASE = "http://127.0.0.1:5000";
+
+let stockChart = null;
+let currentTicker = "TCS.NS";
+let stockRequestId = 0;
+
+function setText(id, value) {
+    const el = document.getElementById(id);
+    if (el) {
+        el.textContent =
+            value === null || value === undefined || value === ""
+                ? "—"
+                : String(value);
+    }
+}
+
+function currency(value) {
+    if (value === null || value === undefined || value === "") {
+        return "—";
+    }
+
+    const n = Number(value);
+    if (!Number.isFinite(n)) return "—";
+
+    return "₹" + n.toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function number(value) {
+    if (value === null || value === undefined || value === "") {
+        return "—";
+    }
+
+    const n = Number(value);
+    if (!Number.isFinite(n)) return "—";
+
+    return n.toLocaleString("en-IN", {
+        maximumFractionDigits: 2
+    });
+}
+
+function marketCapFormat(value) {
+    if (value === null || value === undefined || value === "") {
+        return "—";
+    }
+
+    const n = Number(value);
+    if (!Number.isFinite(n)) return "—";
+
+    if (n >= 1e12) return "₹" + (n / 1e12).toFixed(2) + " T";
+    if (n >= 1e7) return "₹" + (n / 1e7).toFixed(2) + " Cr";
+    if (n >= 1e5) return "₹" + (n / 1e5).toFixed(2) + " L";
+
+    return currency(n);
+}
+
+function showMessage(message, isError = false) {
+    const el = document.getElementById("resolvedStock");
+    if (!el) return;
+
+    el.style.display = "block";
+    el.style.color = isError ? "#ff6075" : "";
+    el.textContent = message;
+}
+
+function normalizeName(value) {
+    return String(value || "")
+        .trim()
+        .toUpperCase()
+        .replace(/&/g, " AND ")
+        .replace(/[^A-Z0-9]/g, "");
+}
+
+/*
+ * Resolve the company name through the backend first.
+ * Example: "HDFC Bank" should resolve to HDFCBANK.NS,
+ * not HDFC BANK.NS.
+ */
+async function resolveStockTicker(query) {
+    const value = String(query || "").trim();
+
+    if (!value) {
+        throw new Error("Please enter a company name or ticker.");
+    }
+
+    // If the user supplied an explicit Yahoo Finance ticker, keep it.
+    if (/^[A-Za-z0-9.^_-]+\.(NS|BO)$/i.test(value)) {
+        return {
+            ticker: value.toUpperCase(),
+            name: value
+        };
+    }
+
+    const response = await fetch(
+        `${API_BASE}/api/search-stock?query=${encodeURIComponent(value)}`
+    );
+
+    const payload = await response.json();
+
+    if (!response.ok || payload.error) {
+        throw new Error(payload.error || "Stock search failed.");
+    }
+
+    const results = Array.isArray(payload.results) ? payload.results : [];
+
+    if (!results.length) {
+        // For numeric BSE codes, use the BSE suffix.
+        if (/^\d+$/.test(value)) {
+            return { ticker: `${value}.BO`, name: value };
+        }
+
+        // Do not turn a company name with spaces into an invalid ticker.
+        throw new Error(`No matching stock found for "${value}".`);
+    }
+
+    const wanted = normalizeName(value);
+
+    // Prefer exact symbol or company-name matches where possible.
+    const exactMatch = results.find(item => {
+        const candidates = [
+            item.name,
+            item.symbol,
+            item.displaySymbol,
+            item.nseTicker,
+            item.nse,
+            item.bseTicker,
+            item.bse
+        ];
+
+        return candidates.some(candidate =>
+            normalizeName(candidate) === wanted
+        );
+    });
+
+    const result = exactMatch || results[0];
+
+    // Prefer NSE when available, then BSE.
+    const ticker = String(
+        result.nseTicker ||
+        result.nse ||
+        result.ticker ||
+        result.symbol ||
+        result.bseTicker ||
+        result.bse ||
+        ""
+    ).trim().toUpperCase();
+
+    if (!ticker) {
+        throw new Error("The backend did not return a valid stock ticker.");
+    }
+
+    return {
+        ticker,
+        name: result.name || result.displaySymbol || result.symbol || value
+    };
+}
+
+function clearStockFields() {
+    const ids = [
+        "stockTicker", "companyName", "currentPrice", "priceChange",
+        "sector", "industry", "country", "exchange", "marketExchange",
+        "openPrice", "previousClose", "dayHigh", "dayLow",
+        "weekHigh", "weekLow", "stockVolume", "marketCap",
+        "peRatio", "stockEPS", "stockDividend", "bookValue",
+        "priceToBook", "forwardPE", "beta"
+    ];
+
+    ids.forEach(id => setText(id, "—"));
+
+    const changeEl = document.getElementById("priceChange");
+    if (changeEl) changeEl.className = "price-change";
+}
+
+async function loadStock(tickerOrName) {
+    const requestId = ++stockRequestId;
+    const inputValue = String(tickerOrName || "").trim();
+
+    if (!inputValue) {
+        showMessage("Please enter a company name or ticker.", true);
+        return;
+    }
+
+    showMessage("Searching for stock...");
+    
+    try {
+        const resolved = await resolveStockTicker(inputValue);
+
+        if (requestId !== stockRequestId) return;
+
+        currentTicker = resolved.ticker;
+        clearStockFields();
+
+        showMessage(`Loading ${resolved.name} (${resolved.ticker})...`);
+
+        const response = await fetch(
+            `${API_BASE}/api/stock-info/${encodeURIComponent(currentTicker)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+            throw new Error(data.error || `Unable to load ${currentTicker}.`);
+        }
+
+        if (requestId !== stockRequestId) return;
+
+        // Accept common API field-name variations.
+        const currentPrice =
+            data.currentPrice ?? data.current_price ?? data.price;
+
+        const change =
+            data.change ?? data.todayProfitLoss ?? data.changeAmount;
+
+        let changePercent =
+            data.changePercent ?? data.todayProfitLossPercent;
+
+        if (
+            (changePercent === null || changePercent === undefined) &&
+            Number.isFinite(Number(change)) &&
+            Number(data.previousClose) !== 0 &&
+            data.previousClose !== null &&
+            data.previousClose !== undefined
+        ) {
+            changePercent =
+                (Number(change) / Number(data.previousClose)) * 100;
+        }
+
+        setText("stockTicker", data.ticker || currentTicker);
+        setText(
+            "companyName",
+            data.companyName || data.shortName || data.longName || resolved.name
+        );
+
+        setText("currentPrice", currency(currentPrice));
+        setText("sector", data.sector);
+        setText("industry", data.industry);
+        setText("country", data.country);
+        setText("currency", data.currency || "INR");
+
+        setText("exchange", data.exchange || "NSE");
+        setText("marketExchange", data.exchange || "NSE");
+
+        setText("openPrice", currency(data.open ?? data.openPrice));
+        setText(
+            "previousClose",
+            currency(data.previousClose ?? data.previous_close)
+        );
+        setText("dayHigh", currency(data.dayHigh ?? data.day_high));
+        setText("dayLow", currency(data.dayLow ?? data.day_low));
+
+        setText(
+            "weekHigh",
+            currency(data["52WeekHigh"] ?? data.fiftyTwoWeekHigh)
+        );
+        setText(
+            "weekLow",
+            currency(data["52WeekLow"] ?? data.fiftyTwoWeekLow)
+        );
+
+        setText("stockVolume", number(data.volume));
+        setText("marketCap", marketCapFormat(data.marketCap ?? data.market_cap));
+
+        setText("peRatio", number(data.peRatio ?? data.pe_ratio));
+        setText("stockEPS", currency(data.eps));
+        setText(
+            "stockDividend",
+            data.dividendYield != null
+                ? number(data.dividendYield) + "%"
+                : "—"
+        );
+        setText("bookValue", currency(data.bookValue ?? data.book_value));
+        setText("priceToBook", number(data.priceToBook ?? data.price_to_book));
+        setText("forwardPE", number(data.forwardPE ?? data.forward_pe));
+        setText("beta", number(data.beta));
+
+        const changeEl = document.getElementById("priceChange");
+        const changeNumber = Number(change);
+        const percentNumber = Number(changePercent);
+
+        if (
+            changeEl &&
+            change !== null &&
+            change !== undefined &&
+            change !== "" &&
+            Number.isFinite(changeNumber)
+        ) {
+            const percentText = Number.isFinite(percentNumber)
+                ? ` (${percentNumber >= 0 ? "+" : ""}${percentNumber.toFixed(2)}%)`
+                : "";
+
+            changeEl.textContent =
+                `${changeNumber >= 0 ? "+" : ""}${currency(changeNumber)}${percentText}`;
+
+            changeEl.className =
+                changeNumber >= 0
+                    ? "price-change positive"
+                    : "price-change negative";
+        } else {
+            setText("priceChange", "—");
+        }
+
+        showMessage(
+            `${data.symbol || resolved.name} resolved to ${data.ticker || currentTicker} (${data.exchange || "NSE"})`
+        );
+
+        document.title = `SmartInvest | ${data.symbol || currentTicker}`;
+
+        await loadHistory(currentTicker, requestId);
+
+    } catch (error) {
+        if (requestId !== stockRequestId) return;
+
+        console.error("Stock Error:", error);
+        showMessage(error.message || "Stock data could not be loaded.", true);
+    }
+}
+
+async function loadHistory(ticker, requestId = stockRequestId) {
+    const period =
+        document.getElementById("chartPeriod")?.value || "1y";
+
+    try {
+        const response = await fetch(
+            `${API_BASE}/api/stock-history/${encodeURIComponent(ticker)}?period=${encodeURIComponent(period)}`
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.error) {
+            throw new Error(result.error || "History unavailable");
+        }
+
+        if (requestId !== stockRequestId) return;
+
+        const labels = [];
+        const prices = [];
+
+        (result.data || []).forEach(item => {
+            const close = Number(item.close);
+
+            if (item.close !== null && item.close !== undefined &&
+                item.close !== "" && Number.isFinite(close)) {
+                labels.push(item.date || "");
+                prices.push(close);
+            }
+        });
+
+        const canvas = document.getElementById("stockChart");
+        if (!canvas) return;
+
+        if (stockChart) {
+            stockChart.destroy();
+            stockChart = null;
+        }
+
+        stockChart = new Chart(canvas, {
+            type: "line",
+            data: {
+                labels,
+                datasets: [{
+                    label: "Closing Price",
+                    data: prices,
+                    borderColor: "#5b8cff",
+                    backgroundColor: "rgba(91,140,255,.10)",
+                    fill: true,
+                    tension: .35,
+                    pointRadius: 0,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: "#687990",
+                            maxTicksLimit: 8
+                        },
+                        grid: { display: false }
+                    },
+                    y: {
+                        ticks: { color: "#687990" },
+                        grid: {
+                            color: "rgba(255,255,255,.05)"
+                        }
+                    }
+                }
+            }
+        });
+
+    } catch (error) {
+        console.warn("History Error:", error);
+    }
+}
+
+function analyzeStock() {
+    const input = document.getElementById("stockSearchPage");
+    if (!input) return;
+
+    const value = input.value.trim();
+    if (value) loadStock(value);
+}
+
+function searchFromTopbar() {
+    const input = document.getElementById("globalStockSearch");
+    if (!input) return;
+
+    const value = input.value.trim();
+    if (value) loadStock(value);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const params = new URLSearchParams(window.location.search);
+    const initialTicker = params.get("ticker") || "TCS.NS";
+
+    document.getElementById("analyzeBtn")
+        ?.addEventListener("click", analyzeStock);
+
+    document.getElementById("stockSearchPage")
+        ?.addEventListener("keydown", event => {
+            if (event.key === "Enter") analyzeStock();
+        });
+
+    document.getElementById("globalStockSearch")
+        ?.addEventListener("keydown", event => {
+            if (event.key === "Enter") searchFromTopbar();
+        });
+
+    document.getElementById("chartPeriod")
+        ?.addEventListener("change", () => {
+            loadHistory(currentTicker);
+        });
+
+    
+
+    loadStock(initialTicker);
+});
+</script>
+</body>
+</html>

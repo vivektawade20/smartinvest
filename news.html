@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
+    <title>Financial News | SmartInvest</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* News page styles only. Shared dashboard styles are in css/style.css. */
+        .news-page{max-width:1400px;margin:0 auto}.news-breadcrumb{margin:0 0 10px;color:var(--muted,#94a3b8);font-size:13px}.news-breadcrumb span{color:var(--primary,#5b8cff)}.news-heading{margin:0 0 23px}.news-heading h1{margin:0 0 8px;font-size:30px}.news-heading p{margin:0;color:var(--muted,#94a3b8);line-height:1.6}
+        .news-tools{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px;margin-bottom:18px}.news-tabs{display:flex;flex-wrap:wrap;gap:8px}.news-tab{min-height:36px;padding:0 13px;border:1px solid var(--border,rgba(148,163,184,.18));border-radius:9px;background:transparent;color:var(--muted,#94a3b8);font:inherit;font-size:12px;cursor:pointer}.news-tab.active{border-color:rgba(91,140,255,.45);background:rgba(91,140,255,.13);color:var(--text,#e5edf8)}.news-search{height:38px;min-width:210px;padding:0 12px;border:1px solid var(--border,rgba(148,163,184,.2));border-radius:9px;background:rgba(7,15,28,.55);color:var(--text,#e5edf8);font:inherit;outline:none}.news-search:focus{border-color:var(--primary,#5b8cff);box-shadow:0 0 0 3px rgba(91,140,255,.11)}
+        .news-feature{position:relative;overflow:hidden;padding:26px;margin-bottom:18px;border:1px solid var(--border,rgba(148,163,184,.16));border-radius:18px;background:radial-gradient(circle at 95% 5%,rgba(91,140,255,.2),transparent 38%),linear-gradient(135deg,rgba(18,31,51,.98),rgba(12,20,34,.98))}.news-feature-inner{position:relative;max-width:800px}.news-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:13px;color:var(--primary,#7fa6ff);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.news-live-dot{width:7px;height:7px;border-radius:50%;background:var(--green,#43d19e)}.news-feature h2{max-width:750px;margin:0 0 11px;font-size:clamp(22px,3vw,30px);line-height:1.25}.news-feature p{max-width:760px;margin:0;color:var(--muted,#a5b1c2);line-height:1.65;font-size:14px}.news-feature-meta{display:flex;flex-wrap:wrap;gap:12px;margin-top:17px;color:var(--muted,#94a3b8);font-size:12px}.news-status-line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 13px;color:var(--muted,#94a3b8);font-size:12px}.news-refresh{border:0;background:transparent;color:var(--primary,#7fa6ff);font:inherit;cursor:pointer}.news-refresh:disabled{opacity:.6;cursor:wait}
+        .news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.news-card{min-width:0;display:flex;flex-direction:column;padding:18px;background:var(--card,#111b2b);border:1px solid var(--border,rgba(148,163,184,.16));border-radius:16px;transition:transform .18s ease,border-color .18s ease}.news-card:hover{transform:translateY(-2px);border-color:rgba(91,140,255,.35)}.news-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.news-category{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:99px;background:rgba(91,140,255,.11);color:#9bb7ff;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.news-demo-tag{color:var(--gold,#f6c453);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.news-card h2{margin:0 0 9px;font-size:16px;line-height:1.42}.news-card-summary{flex:1;margin:0;color:var(--muted,#a2adbd);font-size:12px;line-height:1.65}.news-card-meta{display:flex;justify-content:space-between;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border,rgba(148,163,184,.12));color:var(--muted,#94a3b8);font-size:11px}.news-card-link{display:inline-block;margin-top:13px;color:var(--primary,#7fa6ff);font-size:12px;font-weight:600;text-decoration:none}.news-card-link:hover{text-decoration:underline}.news-empty{grid-column:1/-1;padding:42px 20px;border:1px dashed var(--border,rgba(148,163,184,.22));border-radius:16px;color:var(--muted,#94a3b8);text-align:center}.news-empty strong{display:block;margin-bottom:7px;color:var(--text,#e5edf8);font-size:15px}.news-load-more{display:flex;justify-content:center;margin:20px 0}.news-button{min-height:41px;padding:0 18px;border:1px solid var(--border,rgba(148,163,184,.2));border-radius:10px;background:transparent;color:var(--text,#e5edf8);font:inherit;font-weight:600;cursor:pointer}.news-button:hover{border-color:var(--primary,#5b8cff)}.news-button[hidden]{display:none}.news-error{margin:0 0 15px;padding:12px 14px;border:1px solid rgba(255,115,115,.25);border-radius:10px;background:rgba(255,115,115,.06);color:var(--red,#ff7373);font-size:12px}.news-error[hidden]{display:none}.news-disclaimer{margin-top:19px;padding:14px 16px;border:1px solid var(--border,rgba(148,163,184,.15));border-radius:12px;color:var(--muted,#94a3b8);font-size:11px;line-height:1.6}
+        @media(max-width:1050px){.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.news-tools{align-items:stretch;flex-direction:column}.news-search{width:auto}.news-grid{grid-template-columns:1fr}.news-heading h1{font-size:25px}.news-feature{padding:20px}}
+   
+/* Financial News top header */
+.news-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    width: 100%;
+    margin: 0 0 30px;
+    box-sizing: border-box;
+}
+
+.news-topbar .welcome-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.news-topbar .welcome-text h1 {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.3;
+}
+
+.news-topbar .top-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.news-topbar .search-section {
+    width: 240px;
+}
+
+.news-topbar .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.news-topbar .search-box input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    background: var(--panel);
+    color: var(--text);
+    font-size: 13px;
+}
+
+.news-topbar .search-box button {
+    height: 40px;
+    min-width: 40px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+}
+
+.news-topbar .icon-btn {
+    width: 49px;
+    height: 49px;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--panel);
+    color: var(--text);
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.news-topbar .profile-avatar {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #243f70;
+    color: white;
+    font-weight: 700;
+}
+
+@media (max-width: 850px) {
+    .news-topbar {
+        flex-wrap: wrap;
+    }
+
+    .news-topbar .top-actions {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 600px) {
+    .news-topbar .top-actions {
+        width: 100%;
+    }
+
+    .news-topbar .search-section {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+}
+
+   </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">₹</div>
+            <div><h2>SmartInvest</h2><span>Investment Intelligence</span></div>
+        </div>
+        <nav>
+            <a href="index.html" class="nav-item"><span>🏠</span><span>Dashboard</span></a>
+            <div class="nav-group">
+                <a href="stock-analysis.html" class="nav-item"><span>📈</span><span>Stock Analysis</span></a>
+                <div class="nav-submenu">
+                    <a class="nav-item submenu-item" href="stock-analysis.html#companyProfile"><span>◦</span><span>Company Profile</span></a>
+                    <a class="nav-item submenu-item" href="stock-analysis.html#currentPrice"><span>◦</span><span>Current Price</span></a>
+                    <a class="nav-item submenu-item" href="stock-analysis.html#fundamentals"><span>◦</span><span>Fundamentals</span></a>
+                    <a class="nav-item submenu-item" href="stock-analysis.html#historicalCharts"><span>◦</span><span>Historical Charts</span></a>
+                </div>
+            </div>
+            <a href="mutual-funds.html" class="nav-item"><span>📊</span><span>Mutual Funds &amp; </span></a>
+            <a href="sip-calculator.html" class="nav-item"><span>🧮</span><span>SIP Calculator</span></a>
+            <a href="market-screener.html" class="nav-item"><span>🔎</span><span>Market Screener</span></a>
+            <a href="watchlist.html" class="nav-item"><span>⭐</span><span>Watchlist</span></a>
+            <a href="news.html" class="nav-item active" aria-current="page"><span>📰</span><span>Financial News</span></a>
+        </nav>
+    </aside>
+
+    <main class="main">
+
+<header class="topbar news-topbar">
+    <div class="welcome-text">
+        <h1>Financial News</h1>
+    </div>
+</header>
+
+        
+
+        <div class="profile">
+            <div class="profile-avatar">U</div>
+        </div>
+    </div>
+</header>
+
+        <section class="news-page">
+            <p class="news-breadcrumb">Dashboard / <span>Financial News</span></p>
+            <div class="news-heading">
+                <h1>Financial News</h1>
+                <p>Follow market and company stories from your connected news feed.</p>
+            </div>
+
+            <section class="news-feature" id="featuredArticle" aria-label="Featured story">
+                <div class="news-feature-inner">
+                    <div class="news-eyebrow"><span class="news-live-dot"></span><span id="featureEyebrow">LATEST UPDATE</span></div>
+                    <h2 id="featureTitle">Loading the latest financial news…</h2>
+                    <p id="featureSummary">Stories from your news service will appear here.</p>
+                    <div class="news-feature-meta">
+                        <span id="featureSource">SmartInvest News</span>
+                        <span id="featureDate"></span>
+                        <a class="news-card-link" id="featureLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Read full story ↗</a>
+                    </div>
+                </div>
+            </section>
+
+            <div class="news-tools">
+                <div class="news-tabs" role="group" aria-label="Filter by news category">
+                    <button type="button" class="news-tab active" data-category="all" aria-pressed="true">All stories</button>
+                    <button type="button" class="news-tab" data-category="markets" aria-pressed="false">Markets</button>
+                    <button type="button" class="news-tab" data-category="companies" aria-pressed="false">Companies</button>
+                    <button type="button" class="news-tab" data-category="economy" aria-pressed="false">Economy</button>
+                    <button type="button" class="news-tab" data-category="personal finance" aria-pressed="false">Personal finance</button>
+                </div>
+                <input class="news-search" id="newsSearch" type="search" placeholder="Search headlines" aria-label="Search news headlines">
+            </div>
+
+            <div class="news-status-line">
+                <span id="newsStatus" aria-live="polite">Loading stories…</span>
+                <button class="news-refresh" id="refreshNews" type="button">Refresh</button>
+            </div>
+            <p class="news-error" id="newsError" role="alert" hidden></p>
+            <section class="news-grid" id="newsGrid" aria-label="Financial news stories"></section>
+            <div class="news-load-more"><button type="button" class="news-button" id="loadMore" hidden>Load more</button></div>
+            <div class="news-disclaimer" id="newsDisclaimer">News is provided for general information only and is not investment advice. Check the source and publication time before acting on any story.</div>
+        </section>
+    </main>
+
+    <script>
+        (() => {
+            'use strict';
+
+            const demoStories = [
+                {
+                    title: 'Example: What to check before comparing two companies',
+                    summary: 'Review how each business earns revenue, the risks it faces, and the time period behind reported results. This illustrative card is included to preview the news layout.',
+                    category: 'Companies',
+                    source: 'SmartInvest Demo',
+                    publishedAt: '2026-01-01T09:00:00Z'
+                },
+                {
+                    title: 'Example: Why market indexes can move differently',
+                    summary: 'An index can rise or fall even when some of its constituents move in the opposite direction. This sample story is educational placeholder content, not a current market report.',
+                    category: 'Markets',
+                    source: 'SmartInvest Demo',
+                    publishedAt: '2026-01-01T08:00:00Z'
+                },
+                {
+                    title: 'Example: How inflation measures are commonly read',
+                    summary: 'Inflation reports describe changes in a selected basket of prices. Compare the reporting period and measure before drawing conclusions. This is demo content only.',
+                    category: 'Economy',
+                    source: 'SmartInvest Demo',
+                    publishedAt: '2026-01-01T07:00:00Z'
+                },
+                {
+                    title: 'Example: Understanding the difference between saving and investing',
+                    summary: 'Savings and investments have different goals, risks, and time horizons. This placeholder explains the type of personal finance coverage the page can display.',
+                    category: 'Personal Finance',
+                    source: 'SmartInvest Demo',
+                    publishedAt: '2026-01-01T06:00:00Z'
+                },
+                {
+                    title: 'Example: A quick guide to reading company earnings',
+                    summary: 'Revenue, operating costs, cash flow, and management commentary can each add context to a results announcement. This is sample editorial text for the interface.',
+                    category: 'Companies',
+                    source: 'SmartInvest Demo',
+                    publishedAt: '2026-01-01T05:00:00Z'
+                },
+                {
+                    title: 'Example: What bond yields represent',
+                    summary: 'Bond yields reflect the return implied by a bond’s price and cash flows. They can change as market prices move. This sample item is not a live financial update.',
+                    category: 'Markets',
+                    source: 'SmartInvest Demo',
+                    publishedAt: '2026-01-01T04:00:00Z'
+                }
+            ];
+
+            const state = {
+                stories: [],
+                category: 'all',
+                query: '',
+                page: 1,
+                pageSize: 9,
+                demo: false
+            };
+
+            const grid = document.getElementById('newsGrid');
+            const dateFormatter = new Intl.DateTimeFormat('en-IN', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            });
+
+            function valueFrom(item, keys, fallback = '') {
+                for (const key of keys) {
+                    if (item && item[key] !== undefined && item[key] !== null && item[key] !== '') {
+                        return item[key];
+                    }
+                }
+                return fallback;
+            }
+
+            function safeUrl(value) {
+                if (!value) return '';
+                try {
+                    const url = new URL(value, window.location.href);
+                    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
+                } catch (_) {
+                    return '';
+                }
+            }
+
+            function normalizeStory(item, index) {
+                if (!item || typeof item !== 'object') return null;
+
+                const title = String(valueFrom(item, ['title', 'headline', 'name'])).trim();
+                if (!title) return null;
+
+                const dateValue = valueFrom(item, ['publishedAt', 'published_at', 'date', 'datetime', 'time'], '');
+                const parsedDate = dateValue ? new Date(dateValue) : null;
+                const category = String(valueFrom(item, ['category', 'section', 'topic'], 'Markets')).trim();
+
+                const sourceValue = item.source;
+                const source = typeof sourceValue === 'object'
+                    ? String(valueFrom(sourceValue, ['name', 'title'], 'News source'))
+                    : String(sourceValue || item.publisher || 'News source');
+
+                return {
+                    id: String(valueFrom(item, ['id', 'url', 'link'], `${title}-${index}`)),
+                    title,
+                    summary: String(valueFrom(item, ['summary', 'description', 'content', 'excerpt'], 'Open the source to read the full story.')).trim(),
+                    category,
+                    source,
+                    publishedAt: parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate : null,
+                    url: safeUrl(valueFrom(item, ['url', 'link', 'articleUrl'], ''))
+                };
+            }
+
+            function extractStories(payload) {
+                if (Array.isArray(payload)) return payload;
+                if (!payload || typeof payload !== 'object') return [];
+
+                const candidates = [
+                    payload.articles,
+                    payload.stories,
+                    payload.news,
+                    payload.results,
+                    payload.data,
+                    payload.items
+                ];
+
+                return candidates.find(Array.isArray) || [];
+            }
+
+            function showError(text) {
+                const element = document.getElementById('newsError');
+                element.textContent = text;
+                element.hidden = !text;
+            }
+
+            
+async function loadNews() {
+    const refreshButton = document.getElementById('refreshNews');
+    refreshButton.disabled = true;
+    document.getElementById('newsStatus').textContent = 'Loading stories…';
+    showError('');
+
+    try {
+        const response = await fetch('/api/news', {
+            headers: { Accept: 'application/json' }
+        });
+
+        if (!response.ok) {
+            throw new Error(`News service returned ${response.status}`);
+        }
+
+        const payload = await response.json();
+        const stories = extractStories(payload)
+            .map((item, index) => normalizeStory(item, index))
+            .filter(Boolean);
+
+        if (!stories.length) {
+            throw new Error('The news service returned no stories');
+        }
+
+        stories.sort((a, b) =>
+            (b.publishedAt?.getTime() || 0) -
+            (a.publishedAt?.getTime() || 0)
+        );
+
+        state.stories = stories;
+        state.demo = false;
+
+        document.getElementById('newsDisclaimer').textContent =
+            'News is provided for general information only and is not investment advice. Check the source and publication time before acting on any story.';
+
+        document.getElementById('newsStatus').textContent =
+            `${stories.length} stories loaded from the news service`;
+
+        renderFeature();
+
+    } catch (error) {
+        console.error('News loading failed:', error);
+
+        state.stories = [];
+        state.demo = false;
+
+        document.getElementById('featureEyebrow').textContent =
+            'NEWS TEMPORARILY UNAVAILABLE';
+
+        document.getElementById('featureTitle').textContent =
+            'Unable to load the latest news';
+
+        document.getElementById('featureSummary').textContent =
+            'Please check that the backend server is running, then try again.';
+
+        document.getElementById('featureSource').textContent =
+            'SmartInvest News';
+
+        document.getElementById('featureDate').textContent = '';
+
+        const featureLink = document.getElementById('featureLink');
+        featureLink.hidden = true;
+        featureLink.removeAttribute('href');
+
+        showError(
+            'News could not be loaded. Check the backend server and /api/news endpoint, then select Refresh to try again.'
+        );
+
+        document.getElementById('newsDisclaimer').textContent =
+            'News articles could not be retrieved. Verify the news service before relying on financial information.';
+
+        document.getElementById('newsStatus').textContent =
+            'News unavailable — retry after checking the service';
+
+    } finally {
+        refreshButton.disabled = false;
+        renderStories();
+    }
+}
+
+            function formatDate(date) {
+                if (!date) return 'Date unavailable';
+                try {
+                    return dateFormatter.format(date);
+                } catch (_) {
+                    return 'Date unavailable';
+                }
+            }
+
+            function renderFeature() {
+                const story = state.stories[0];
+                if (!story) return;
+
+                document.getElementById('featureEyebrow').textContent =
+                    state.demo ? 'DEMO ARTICLE · NOT LIVE NEWS' : 'LATEST UPDATE';
+                document.getElementById('featureTitle').textContent = story.title;
+                document.getElementById('featureSummary').textContent = story.summary;
+                document.getElementById('featureSource').textContent = story.source;
+                document.getElementById('featureDate').textContent = formatDate(story.publishedAt);
+
+                const link = document.getElementById('featureLink');
+                if (story.url) {
+                    link.href = story.url;
+                    link.hidden = false;
+                } else {
+                    link.hidden = true;
+                    link.removeAttribute('href');
+                }
+            }
+
+            function categoryMatches(story) {
+                return state.category === 'all' ||
+                    story.category.toLowerCase() === state.category;
+            }
+
+            function getVisibleStories() {
+                const query = state.query.trim().toLowerCase();
+
+                return state.stories.filter(story =>
+                    categoryMatches(story) &&
+                    (!query ||
+                        story.title.toLowerCase().includes(query) ||
+                        story.summary.toLowerCase().includes(query) ||
+                        story.source.toLowerCase().includes(query) ||
+                        story.category.toLowerCase().includes(query))
+                );
+            }
+
+            function renderStories() {
+                const filtered = getVisibleStories();
+                const visible = filtered.slice(0, state.page * state.pageSize);
+                grid.replaceChildren();
+
+                if (!visible.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'news-empty';
+
+                    const title = document.createElement('strong');
+                    title.textContent = state.stories.length
+                        ? 'No stories match your filters'
+                        : 'No stories available';
+
+                    const detail = document.createElement('span');
+                    detail.textContent = state.stories.length
+                        ? 'Try another category or search term.'
+                        : 'Connect the news service or refresh to try again.';
+
+                    empty.append(title, detail);
+                    grid.appendChild(empty);
+                } else {
+                    visible.forEach(story => grid.appendChild(createCard(story)));
+                }
+
+                document.getElementById('loadMore').hidden =
+                    visible.length >= filtered.length;
+
+                if (!state.demo && state.stories.length) {
+                    document.getElementById('newsStatus').textContent =
+                        `${filtered.length} stories · showing ${visible.length}`;
+                }
+            }
+
+            function createCard(story) {
+                const article = document.createElement('article');
+                article.className = 'news-card';
+
+                const top = document.createElement('div');
+                top.className = 'news-card-top';
+
+                const category = document.createElement('span');
+                category.className = 'news-category';
+                category.textContent = story.category;
+                top.appendChild(category);
+
+                if (state.demo) {
+                    const demo = document.createElement('span');
+                    demo.className = 'news-demo-tag';
+                    demo.textContent = 'Demo';
+                    top.appendChild(demo);
+                }
+
+                const title = document.createElement('h2');
+                title.textContent = story.title;
+
+                const summary = document.createElement('p');
+                summary.className = 'news-card-summary';
+                summary.textContent = story.summary;
+
+                const meta = document.createElement('div');
+                meta.className = 'news-card-meta';
+
+                const source = document.createElement('span');
+                source.textContent = story.source;
+
+                const date = document.createElement('time');
+                date.textContent = formatDate(story.publishedAt);
+                if (story.publishedAt) {
+                    date.dateTime = story.publishedAt.toISOString();
+                }
+
+                meta.append(source, date);
+                article.append(top, title, summary, meta);
+
+                if (story.url) {
+                    const link = document.createElement('a');
+                    link.className = 'news-card-link';
+                    link.href = story.url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = 'Read full story ↗';
+                    article.appendChild(link);
+                }
+
+                return article;
+            }
+
+            document.querySelectorAll('.news-tab').forEach(button => {
+                button.addEventListener('click', () => {
+                    document.querySelectorAll('.news-tab').forEach(tab => {
+                        const selected = tab === button;
+                        tab.classList.toggle('active', selected);
+                        tab.setAttribute('aria-pressed', String(selected));
+                    });
+
+                    state.category = button.dataset.category;
+                    state.page = 1;
+                    renderStories();
+                });
+            });
+
+            document.getElementById('newsSearch').addEventListener('input', event => {
+                state.query = event.target.value;
+                state.page = 1;
+                renderStories();
+            });
+
+            document.getElementById('refreshNews').addEventListener('click', loadNews);
+
+            document.getElementById('loadMore').addEventListener('click', () => {
+                state.page++;
+                renderStories();
+            });
+
+            loadNews();
+        })();
+    </script>
+</body>
+</html>

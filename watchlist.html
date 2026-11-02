@@ -1,0 +1,885 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
+    <title>Watchlist | SmartInvest</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* Watchlist styling */
+        .watchlist-page {
+            width: 100%;
+            max-width: 1400px;
+            min-width: 0;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+
+        .wl-breadcrumb {
+            margin: 0 0 10px;
+            color: var(--muted, #94a3b8);
+            font-size: 13px;
+        }
+
+        .wl-breadcrumb span {
+            color: var(--primary, #5b8cff);
+        }
+
+        .wl-heading {
+            margin: 0 0 24px;
+        }
+
+        .wl-heading h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+        }
+
+        .wl-heading p {
+            margin: 0;
+            color: var(--muted, #94a3b8);
+            line-height: 1.6;
+        }
+
+        .wl-card {
+            background: var(--card, #111b2b);
+            border: 1px solid var(--border, rgba(148,163,184,.16));
+            border-radius: 17px;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .wl-summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .wl-stat {
+            padding: 17px 19px;
+        }
+
+        .wl-stat small {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--muted, #94a3b8);
+            font-size: 12px;
+        }
+
+        .wl-stat strong {
+            font-size: 20px;
+        }
+
+        .wl-add-card {
+            padding: 19px;
+            margin-bottom: 17px;
+        }
+
+        .wl-add-heading {
+            margin: 0 0 15px;
+            font-size: 16px;
+        }
+
+        .wl-add-form {
+            display: grid;
+            grid-template-columns: minmax(160px, .75fr) minmax(200px, 1.4fr) auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .wl-field label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--muted, #94a3b8);
+            font-size: 12px;
+        }
+
+        .wl-field input {
+            box-sizing: border-box;
+            width: 100%;
+            height: 43px;
+            padding: 0 12px;
+            border: 1px solid var(--border, rgba(148,163,184,.2));
+            border-radius: 10px;
+            background: rgba(7,15,28,.55);
+            color: var(--text, #e5edf8);
+            font: inherit;
+            outline: none;
+        }
+
+        .wl-field input:focus {
+            border-color: var(--primary, #5b8cff);
+            box-shadow: 0 0 0 3px rgba(91,140,255,.11);
+        }
+
+        .wl-btn {
+            min-height: 43px;
+            padding: 0 18px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(
+                135deg,
+                var(--primary, #5b8cff),
+                var(--primary-dark, #386bd1)
+            );
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .wl-btn-secondary {
+            border: 1px solid var(--border, rgba(148,163,184,.2));
+            background: transparent;
+            color: var(--muted, #94a3b8);
+        }
+
+        .wl-btn:hover,
+        .wl-action:hover {
+            filter: brightness(1.1);
+        }
+
+        .wl-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border, rgba(148,163,184,.15));
+        }
+
+        .wl-toolbar h2 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .wl-toolbar p {
+            margin: 5px 0 0;
+            color: var(--muted, #94a3b8);
+            font-size: 12px;
+        }
+
+        .wl-tools {
+            display: flex;
+            gap: 9px;
+            align-items: center;
+        }
+
+        .wl-search,
+        .wl-sort {
+            box-sizing: border-box;
+            height: 38px;
+            padding: 0 11px;
+            border: 1px solid var(--border, rgba(148,163,184,.2));
+            border-radius: 9px;
+            background: rgba(7,15,28,.55);
+            color: var(--text, #e5edf8);
+            font: inherit;
+        }
+
+        .wl-search {
+            width: min(230px, 35vw);
+        }
+
+        .wl-sort option {
+            background: #111b2b;
+            color: #e5edf8;
+        }
+
+        .wl-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .wl-table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+        }
+
+        .wl-table th,
+        .wl-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border, rgba(148,163,184,.12));
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .wl-table th {
+            background: rgba(255,255,255,.018);
+            color: var(--muted, #94a3b8);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .wl-table tbody tr:hover {
+            background: rgba(255,255,255,.025);
+        }
+
+        .wl-symbol {
+            font-weight: 750;
+            letter-spacing: .02em;
+        }
+
+        .wl-company {
+            display: block;
+            margin-top: 3px;
+            color: var(--muted, #94a3b8);
+            font-size: 11px;
+        }
+
+        .wl-sector,
+        .wl-quote {
+            color: var(--muted, #94a3b8);
+        }
+
+        .wl-quote {
+            font-size: 12px;
+        }
+
+        .wl-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .wl-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 32px;
+            padding: 0 10px;
+            border: 1px solid var(--border, rgba(148,163,184,.18));
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text, #e5edf8);
+            font: inherit;
+            font-size: 12px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .wl-remove {
+            color: var(--red, #ff7373);
+        }
+
+        .wl-empty {
+            padding: 38px 18px !important;
+            text-align: center !important;
+            color: var(--muted, #94a3b8);
+        }
+
+        .wl-empty strong {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--text, #e5edf8);
+            font-size: 15px;
+        }
+
+        .wl-foot {
+            padding: 13px 17px;
+            color: var(--muted, #94a3b8);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .wl-message {
+            min-height: 18px;
+            margin: 10px 0 0;
+            color: var(--muted, #94a3b8);
+            font-size: 12px;
+        }
+
+        .wl-message.error {
+            color: var(--red, #ff7373);
+        }
+
+        .wl-message.success {
+            color: var(--green, #43d19e);
+        }
+
+        /* Layout fix: match Market Screener */
+        .sidebar {
+            width: 298px !important;
+            box-sizing: border-box !important;
+        }
+
+        .main {
+            margin-left: 298px !important;
+            width: calc(100% - 298px) !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+            padding: 28px 32px !important;
+        }
+
+        .topbar {
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 1000px) {
+            .main {
+                padding: 24px 20px !important;
+            }
+
+            .wl-add-form {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .wl-add-form .wl-btn {
+                grid-column: 1 / -1;
+            }
+
+            .wl-toolbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .wl-tools {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .wl-search {
+                flex: 1;
+                width: auto;
+            }
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                width: 72px !important;
+                padding: 20px 10px !important;
+            }
+
+            .main {
+                margin-left: 72px !important;
+                width: calc(100% - 72px) !important;
+                padding: 20px !important;
+            }
+
+            .wl-summary {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                width: 0 !important;
+                padding: 0 !important;
+                overflow: hidden;
+            }
+
+            .main {
+                margin-left: 0 !important;
+                width: 100% !important;
+                padding: 16px !important;
+            }
+
+            .wl-heading h1 {
+                font-size: 25px;
+            }
+
+            .wl-summary,
+            .wl-add-form {
+                grid-template-columns: 1fr;
+            }
+
+            .wl-add-form .wl-btn {
+                grid-column: auto;
+                width: 100%;
+            }
+
+            .wl-tools {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .wl-search,
+            .wl-sort {
+                width: 100%;
+                max-width: none;
+            }
+
+            .topbar-right {
+                min-width: 0;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-logo">S</div>
+            <div>
+                <h2>SmartInvest</h2>
+                <span>Investment Intelligence</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span>Dashboard</span>
+            </a>
+
+            <div class="nav-group">
+                <a href="stock-analysis.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span>Stock Analysis</span>
+                    <span class="arrow">⌄</span>
+                </a>
+
+                <div class="submenu">
+                    <a href="stock-analysis.html#companyProfile">Company Profile</a>
+                    <a href="stock-analysis.html#currentPriceSection">Current Price</a>
+                    <a href="stock-analysis.html#fundamentals">Fundamentals</a>
+                    <a href="stock-analysis.html#historicalCharts">Historical Charts</a>
+                </div>
+            </div>
+
+            <a href="mutual-funds.html" class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>Mutual Funds &amp; </span>
+            </a>
+
+            <a href="sip-calculator.html" class="nav-item">
+                <span class="nav-icon">🧮</span>
+                <span>SIP Calculator</span>
+            </a>
+
+            <a href="market-screener.html" class="nav-item">
+                <span class="nav-icon">🔎</span>
+                <span>Market Screener</span>
+            </a>
+
+            <a href="watchlist.html" class="nav-item active">
+                <span class="nav-icon">⭐</span>
+                <span>Watchlist</span>
+            </a>
+
+            <a href="news.html" class="nav-item">
+                <span class="nav-icon">📰</span>
+                <span>Financial News</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="connection">
+                <span></span>
+                Market Data Connected
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+        <header class="topbar">
+            <div class="page-title">
+                <span>DASHBOARD / WATCHLIST</span>
+                <h1>Watchlist</h1>
+            </div>
+
+        </header>
+
+        <section class="watchlist-page">
+            <p class="wl-breadcrumb">Dashboard / <span>Watchlist</span></p>
+
+            <div class="wl-heading">
+                <h1>My Watchlist</h1>
+                <p>Keep a personal list of stocks you want to follow.</p>
+            </div>
+
+            <div class="wl-summary" aria-label="Watchlist summary">
+                <div class="wl-card wl-stat">
+                    <small>Saved stocks</small>
+                    <strong id="watchCount">0</strong>
+                </div>
+                <div class="wl-card wl-stat">
+                    <small>Different sectors</small>
+                    <strong id="sectorCount">0</strong>
+                </div>
+                <div class="wl-card wl-stat">
+                    <small>Saved on this device</small>
+                    <strong>Browser storage</strong>
+                </div>
+            </div>
+
+            <section class="wl-card wl-add-card" aria-labelledby="addHeading">
+                <h2 class="wl-add-heading" id="addHeading">Add a stock</h2>
+
+                <form class="wl-add-form" id="addForm">
+                    <div class="wl-field">
+                        <label for="stockSymbol">Stock symbol</label>
+                        <input
+                            id="stockSymbol"
+                            name="symbol"
+                            type="text"
+                            maxlength="20"
+                            placeholder="e.g. TCS"
+                            list="symbolSuggestions"
+                            autocomplete="off"
+                            required>
+                        <datalist id="symbolSuggestions"></datalist>
+                    </div>
+
+                    <div class="wl-field">
+                        <label for="companyName">Company name (optional)</label>
+                        <input
+                            id="companyName"
+                            name="company"
+                            type="text"
+                            maxlength="80"
+                            placeholder="e.g. Tata Consultancy Services"
+                            autocomplete="off">
+                    </div>
+
+                    <button class="wl-btn" type="submit">＋ Add to Watchlist</button>
+                </form>
+
+                <p class="wl-message" id="formMessage" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="wl-card" aria-labelledby="listHeading">
+                <div class="wl-toolbar">
+                    <div>
+                        <h2 id="listHeading">Saved stocks</h2>
+                        <p>Your list is saved in this browser on this device.</p>
+                    </div>
+
+                    <div class="wl-tools">
+                        <input
+                            class="wl-search"
+                            id="listSearch"
+                            type="search"
+                            placeholder="Find in watchlist"
+                            aria-label="Find a saved stock">
+
+                        <select class="wl-sort" id="sortList" aria-label="Sort watchlist">
+                            <option value="added">Sort: Recently added</option>
+                            <option value="symbol">Sort: Symbol A–Z</option>
+                            <option value="company">Sort: Company A–Z</option>
+                        </select>
+
+                        <button class="wl-btn wl-btn-secondary" id="clearList" type="button">
+                            Clear all
+                        </button>
+                    </div>
+                </div>
+
+                <div class="wl-table-wrap">
+                    <table class="wl-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Stock</th>
+                                <th scope="col">Sector</th>
+                                <th scope="col">Price</th>
+                                <th scope="col">Daily change</th>
+                                <th scope="col" style="text-align:right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="watchRows"></tbody>
+                    </table>
+                </div>
+
+                <div class="wl-foot">
+                    This page saves symbols and company names in your browser.
+                    Live prices are not connected here, so quote fields remain blank
+                    until a market data service is connected.
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <script>
+        (() => {
+            'use strict';
+
+            const STORAGE_KEY = 'smartInvestWatchlist.v1';
+
+            const catalog = [
+                {symbol:'RELIANCE',company:'Reliance Industries',sector:'Energy'},
+                {symbol:'TCS',company:'Tata Consultancy Services',sector:'Technology'},
+                {symbol:'HDFCBANK',company:'HDFC Bank',sector:'Financial Services'},
+                {symbol:'INFY',company:'Infosys',sector:'Technology'},
+                {symbol:'ICICIBANK',company:'ICICI Bank',sector:'Financial Services'},
+                {symbol:'ITC',company:'ITC',sector:'Consumer Goods'},
+                {symbol:'SBIN',company:'State Bank of India',sector:'Financial Services'},
+                {symbol:'BHARTIARTL',company:'Bharti Airtel',sector:'Telecommunications'},
+                {symbol:'LT',company:'Larsen & Toubro',sector:'Industrials'},
+                {symbol:'TATAMOTORS',company:'Tata Motors',sector:'Automotive'},
+                {symbol:'HINDUNILVR',company:'Hindustan Unilever',sector:'Consumer Goods'},
+                {symbol:'WIPRO',company:'Wipro',sector:'Technology'},
+                {symbol:'AXISBANK',company:'Axis Bank',sector:'Financial Services'},
+                {symbol:'ASIANPAINT',company:'Asian Paints',sector:'Consumer Goods'},
+                {symbol:'MARUTI',company:'Maruti Suzuki India',sector:'Automotive'},
+                {symbol:'SUNPHARMA',company:'Sun Pharmaceutical Industries',sector:'Healthcare'},
+                {symbol:'BAJFINANCE',company:'Bajaj Finance',sector:'Financial Services'},
+                {symbol:'KOTAKBANK',company:'Kotak Mahindra Bank',sector:'Financial Services'},
+                {symbol:'ONGC',company:'Oil and Natural Gas Corporation',sector:'Energy'}
+            ];
+
+            const form = document.getElementById('addForm');
+            const symbolInput = document.getElementById('stockSymbol');
+            const companyInput = document.getElementById('companyName');
+            const rows = document.getElementById('watchRows');
+            const message = document.getElementById('formMessage');
+
+            let watchlist = readSaved();
+
+            function readSaved() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+                    if (!Array.isArray(saved)) return [];
+
+                    return saved
+                        .filter(item => item && typeof item.symbol === 'string')
+                        .map(item => ({
+                            symbol: item.symbol.trim().toUpperCase(),
+                            company: String(item.company || item.symbol).trim(),
+                            sector: String(item.sector || '—'),
+                            addedAt: Number(item.addedAt) || Date.now()
+                        }));
+                } catch (error) {
+                    console.warn('Could not read the saved watchlist.', error);
+                    return [];
+                }
+            }
+
+            function save() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(watchlist));
+                    return true;
+                } catch (error) {
+                    console.error('Could not save the watchlist.', error);
+                    showMessage(
+                        'This browser could not save your list. Check its storage settings.',
+                        'error'
+                    );
+                    return false;
+                }
+            }
+
+            function showMessage(text, type = '') {
+                message.textContent = text;
+                message.className = `wl-message${type ? ` ${type}` : ''}`;
+            }
+
+            function populateSuggestions() {
+                const list = document.getElementById('symbolSuggestions');
+
+                catalog.forEach(stock => {
+                    const option = document.createElement('option');
+                    option.value = stock.symbol;
+                    option.label = stock.company;
+                    list.appendChild(option);
+                });
+            }
+
+            function render() {
+                const query = document.getElementById('listSearch')
+                    .value.trim().toLowerCase();
+
+                const sortBy = document.getElementById('sortList').value;
+
+                const visible = watchlist.filter(stock =>
+                    stock.symbol.toLowerCase().includes(query) ||
+                    stock.company.toLowerCase().includes(query)
+                );
+
+                if (sortBy === 'symbol') {
+                    visible.sort((a, b) => a.symbol.localeCompare(b.symbol));
+                } else if (sortBy === 'company') {
+                    visible.sort((a, b) => a.company.localeCompare(b.company));
+                } else {
+                    visible.sort((a, b) => b.addedAt - a.addedAt);
+                }
+
+                document.getElementById('watchCount').textContent = watchlist.length;
+
+                document.getElementById('sectorCount').textContent =
+                    new Set(
+                        watchlist
+                            .map(stock => stock.sector)
+                            .filter(sector => sector !== '—')
+                    ).size;
+
+                rows.replaceChildren();
+
+                if (!visible.length) {
+                    const tr = document.createElement('tr');
+                    const td = document.createElement('td');
+
+                    td.className = 'wl-empty';
+                    td.colSpan = 5;
+
+                    const title = document.createElement('strong');
+                    title.textContent = watchlist.length
+                        ? 'No stocks match your search'
+                        : 'Your watchlist is empty';
+
+                    const detail = document.createElement('span');
+                    detail.textContent = watchlist.length
+                        ? 'Try a different symbol or company name.'
+                        : 'Add a stock above to start building your list.';
+
+                    td.append(title, detail);
+                    tr.appendChild(td);
+                    rows.appendChild(tr);
+                    return;
+                }
+
+                visible.forEach(stock => {
+                    const tr = document.createElement('tr');
+
+                    const stockCell = document.createElement('td');
+
+                    const symbol = document.createElement('span');
+                    symbol.className = 'wl-symbol';
+                    symbol.textContent = stock.symbol;
+
+                    const company = document.createElement('span');
+                    company.className = 'wl-company';
+                    company.textContent = stock.company;
+
+                    stockCell.append(symbol, company);
+                    tr.appendChild(stockCell);
+
+                    const sectorCell = document.createElement('td');
+                    sectorCell.className = 'wl-sector';
+                    sectorCell.textContent = stock.sector;
+                    tr.appendChild(sectorCell);
+
+                    const priceCell = document.createElement('td');
+                    priceCell.className = 'wl-quote';
+                    priceCell.textContent = 'Price unavailable';
+                    tr.appendChild(priceCell);
+
+                    const changeCell = document.createElement('td');
+                    changeCell.className = 'wl-quote';
+                    changeCell.textContent = '—';
+                    tr.appendChild(changeCell);
+
+                    const actions = document.createElement('td');
+                    const actionWrap = document.createElement('div');
+                    actionWrap.className = 'wl-actions';
+
+                    const analysisLink = document.createElement('a');
+                    analysisLink.className = 'wl-action';
+                    analysisLink.href =
+                        `stock-analysis.html?symbol=${encodeURIComponent(stock.symbol)}`;
+                    analysisLink.textContent = 'Analyze';
+
+                    const removeButton = document.createElement('button');
+                    removeButton.className = 'wl-action wl-remove';
+                    removeButton.type = 'button';
+                    removeButton.textContent = 'Remove';
+                    removeButton.setAttribute(
+                        'aria-label',
+                        `Remove ${stock.symbol} from watchlist`
+                    );
+                    removeButton.addEventListener('click', () => removeStock(stock.symbol));
+
+                    actionWrap.append(analysisLink, removeButton);
+                    actions.appendChild(actionWrap);
+                    tr.appendChild(actions);
+                    rows.appendChild(tr);
+                });
+            }
+
+            function addStock(event) {
+                event.preventDefault();
+
+                const symbol = symbolInput.value
+                    .trim()
+                    .toUpperCase()
+                    .replace(/\s+/g, '');
+
+                const catalogItem = catalog.find(stock => stock.symbol === symbol);
+
+                const company = companyInput.value.trim() ||
+                    (catalogItem && catalogItem.company) ||
+                    symbol;
+
+                const sector = (catalogItem && catalogItem.sector) || '—';
+
+                if (!/^[A-Z0-9.-]{1,20}$/.test(symbol)) {
+                    showMessage(
+                        'Enter a valid stock symbol using letters, numbers, dots, or hyphens.',
+                        'error'
+                    );
+                    symbolInput.focus();
+                    return;
+                }
+
+                if (watchlist.some(stock => stock.symbol === symbol)) {
+                    showMessage(`${symbol} is already in your watchlist.`, 'error');
+                    symbolInput.focus();
+                    return;
+                }
+
+                watchlist.unshift({
+                    symbol,
+                    company,
+                    sector,
+                    addedAt: Date.now()
+                });
+
+                if (save()) {
+                    form.reset();
+                    showMessage(`${symbol} added to your watchlist.`, 'success');
+                    render();
+                    symbolInput.focus();
+                }
+            }
+
+            function removeStock(symbol) {
+                watchlist = watchlist.filter(stock => stock.symbol !== symbol);
+                save();
+                showMessage(`${symbol} removed from your watchlist.`, 'success');
+                render();
+            }
+
+            document.getElementById('listSearch').addEventListener('input', render);
+            document.getElementById('sortList').addEventListener('change', render);
+
+            document.getElementById('clearList').addEventListener('click', () => {
+                if (!watchlist.length) {
+                    showMessage('Your watchlist is already empty.');
+                    return;
+                }
+
+                if (!confirm('Are you sure you want to remove all saved stocks?')) {
+                    return;
+                }
+
+                watchlist = [];
+                save();
+                showMessage('All stocks removed from your watchlist.', 'success');
+                render();
+            });
+
+            form.addEventListener('submit', addStock);
+
+            try {
+                
+            } catch (error) {
+                // Ignore unavailable local storage.
+            }
+
+            populateSuggestions();
+            render();
+        })();
+    </script>
+</body>
+</html>
