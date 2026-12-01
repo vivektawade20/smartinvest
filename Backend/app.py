@@ -26,8 +26,6 @@ from routes.stocks import stocks_bp
 app = Flask(__name__)
 CORS(app)
 app.register_blueprint(stocks_bp)
-from routes.stocks import stocks_bp
-app.register_blueprint(stocks_bp)
 
 try:
     yf.config.network.retries = 2
