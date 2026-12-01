@@ -1,0 +1,8 @@
+Flask
+Flask-CORS
+yfinance
+mysql-connector-python
+Werkzeug
+python-dotenv
+pandas
+gunicorn
