@@ -1377,7 +1377,74 @@ def stock_history(ticker):
 
         }), 500
 
+# ============================================================
+# TECHNICAL ANALYSIS
+# ============================================================
 
+@app.route("/api/technical/<path:ticker>")
+def technical_analysis(ticker):
+    try:
+        stock, resolved = get_stock(ticker)
+
+        if not stock:
+            return jsonify({"error": "Company not found"}), 404
+
+        history = safe_history(
+            stock,
+            period="2y",
+            interval="1d",
+            auto_adjust=True
+        )
+
+        if history is None or history.empty:
+            return jsonify({"error": "Historical data unavailable"}), 503
+
+        close = history["Close"].dropna()
+
+        if len(close) < 20:
+            return jsonify({"error": "Not enough historical data"}), 503
+
+        sma20 = close.rolling(20).mean()
+        sma50 = close.rolling(50).mean()
+        sma200 = close.rolling(200).mean()
+
+        delta = close.diff()
+        gain = delta.clip(lower=0)
+        loss = -delta.clip(upper=0)
+
+        avg_gain = gain.ewm(
+            alpha=1/14, min_periods=14, adjust=False
+        ).mean()
+
+        avg_loss = loss.ewm(
+            alpha=1/14, min_periods=14, adjust=False
+        ).mean()
+
+        rs = avg_gain / avg_loss.replace(0, float("nan"))
+        rsi = 100 - (100 / (1 + rs))
+
+        if avg_loss.iloc[-1] == 0 and avg_gain.iloc[-1] > 0:
+            rsi.iloc[-1] = 100
+
+        ema12 = close.ewm(span=12, adjust=False).mean()
+        ema26 = close.ewm(span=26, adjust=False).mean()
+        macd = ema12 - ema26
+
+        return jsonify({
+            "ticker": resolved,
+            "SMA20": safe_float(sma20.iloc[-1]),
+            "SMA50": safe_float(sma50.iloc[-1]),
+            "SMA200": safe_float(sma200.iloc[-1]),
+            "RSI14": safe_float(rsi.iloc[-1]),
+            "MACD": safe_float(macd.iloc[-1])
+        })
+
+    except Exception as e:
+        print("Technical analysis error:", e)
+        return jsonify({
+            "error": "Unable to calculate technical indicators",
+            "message": str(e)
+        }), 500
 # ============================================================
 # FUNDAMENTALS
 # ============================================================
