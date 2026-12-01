@@ -17,7 +17,7 @@ def market_overview():
         return jsonify({'name':'NIFTY 50','symbol':'^NSEI','price':safe_float(price,2),'change':safe_float(change,2),'changePercent':safe_float(pct,2),'history':json_history(hist)})
     except Exception as e:return jsonify({'error':str(e)}),500
 
-@stocks_bp.get('/api/search-stock')
+@stocks_bp.get('/api/search-stock-old')
 def search_stock():
     q=request.args.get('q','').strip()
     if not q: return jsonify({'results':[]})
