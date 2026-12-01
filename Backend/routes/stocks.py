@@ -17,7 +17,6 @@ def market_overview():
         return jsonify({'name':'NIFTY 50','symbol':'^NSEI','price':safe_float(price,2),'change':safe_float(change,2),'changePercent':safe_float(pct,2),'history':json_history(hist)})
     except Exception as e:return jsonify({'error':str(e)}),500
 
-@stocks_bp.get('/api/search-stock-old')
 def search_stock():
     q=request.args.get('q','').strip()
     if not q: return jsonify({'results':[]})
@@ -31,7 +30,6 @@ def search_stock():
     except Exception: pass
     return jsonify({'results':results})
 
-@stocks_bp.get('/api/stock-info/<path:ticker>')
 def stock_info(ticker):
     try:
         stock,resolved=get_stock_object(ticker)
@@ -54,7 +52,6 @@ def company_profile(ticker):
         return jsonify({'ticker':resolved,'companyName':i.get('longName') or i.get('shortName'),'symbol':resolved.replace('.NS','').replace('.BO',''),'sector':i.get('sector'),'industry':i.get('industry'),'country':i.get('country'),'city':i.get('city'),'website':i.get('website'),'businessSummary':i.get('longBusinessSummary'),'employees':safe_int(i.get('fullTimeEmployees')),'exchange':i.get('exchange'),'currency':i.get('currency')})
     except Exception as e:return jsonify({'error':str(e)}),500
 
-@stocks_bp.get('/api/stock-history/<path:ticker>')
 def stock_history(ticker):
     period=request.args.get('period','1y')
     allowed={'1d':'5m','5d':'15m','1mo':'1d','3mo':'1d','6mo':'1d','1y':'1d','2y':'1d','5y':'1d','10y':'1d','max':'1d'}
@@ -66,7 +63,6 @@ def stock_history(ticker):
         return jsonify({'ticker':resolved,'period':period,'history':json_history(data)})
     except Exception as e:return jsonify({'error':str(e)}),500
 
-@stocks_bp.get('/api/fundamentals/<path:ticker>')
 def fundamentals(ticker):
     try:
         stock,resolved=get_stock_object(ticker)
