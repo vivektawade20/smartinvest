@@ -1046,17 +1046,39 @@ def stock_info(ticker):
         info = safe_yf_info(stock)
 
         history = safe_history(
-            stock,
-            period="5d",
-            interval="1d",
-            auto_adjust=False
-        )
-
+    stock,
+    period="1y",
+    interval="1d",
+    auto_adjust=False
+)
         current_price = latest_price(
             stock,
             info,
             history
         )
+        # Historical market data fallback
+        try:
+            if history is not None and not history.empty:
+                if info.get("regularMarketOpen") is None:
+                    info["regularMarketOpen"] = float(history["Open"].dropna().iloc[-1])
+
+                if info.get("dayHigh") is None:
+                    info["dayHigh"] = float(history["High"].dropna().iloc[-1])
+
+                if info.get("dayLow") is None:
+                    info["dayLow"] = float(history["Low"].dropna().iloc[-1])
+
+                if info.get("volume") is None:
+                    info["volume"] = int(history["Volume"].dropna().iloc[-1])
+
+                if info.get("fiftyTwoWeekHigh") is None:
+                    info["fiftyTwoWeekHigh"] = float(history["High"].max())
+
+                if info.get("fiftyTwoWeekLow") is None:
+                    info["fiftyTwoWeekLow"] = float(history["Low"].min())
+
+        except Exception as e:
+            print("Historical market data fallback:", e)
 
         previous_close = info.get(
             "previousClose"
