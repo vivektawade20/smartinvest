@@ -59,7 +59,7 @@ async function searchStock(){
 
         const response =
             await fetch(
-                `${API.searchStock}?q=${encodeURIComponent(query)}`
+                `${API.searchStock}?query=${encodeURIComponent(query)}`
             );
 
         const data =
