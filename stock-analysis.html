@@ -655,6 +655,7 @@ async function loadStock(tickerOrName) {
         document.title = `SmartInvest | ${data.symbol || currentTicker}`;
 
         await loadHistory(currentTicker, requestId);
+await loadFundamentals(currentTicker, requestId);
 await loadTechnical(currentTicker);
 
     } catch (error) {
@@ -662,6 +663,50 @@ await loadTechnical(currentTicker);
 
         console.error("Stock Error:", error);
         showMessage(error.message || "Stock data could not be loaded.", true);
+    }
+}
+async function loadFundamentals(ticker, requestId = stockRequestId) {
+    const ids = [
+        "peRatio",
+        "stockEPS",
+        "stockDividend",
+        "bookValue",
+        "priceToBook",
+        "forwardPE"
+    ];
+
+    try {
+        const response = await fetch(
+            `${API_BASE}/api/fundamentals/${encodeURIComponent(ticker)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+            throw new Error(data.error || "Fundamentals data unavailable");
+        }
+
+        if (requestId !== stockRequestId) return;
+
+        setText("peRatio", number(data.peRatio));
+        setText("stockEPS", currency(data.eps));
+
+        setText(
+            "stockDividend",
+            data.dividendYield != null
+                ? number(data.dividendYield) + "%"
+                : "—"
+        );
+
+        setText("bookValue", currency(data.bookValue));
+        setText("priceToBook", number(data.priceToBook));
+        setText("forwardPE", number(data.forwardPE));
+
+    } catch (error) {
+        console.error("Fundamentals Error:", error);
+        if (requestId === stockRequestId) {
+            ids.forEach(id => setText(id, "—"));
+        }
     }
 }
 async function loadTechnical(ticker) {
