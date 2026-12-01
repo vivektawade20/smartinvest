@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
 
     const API_BASE =
-        "http://127.0.0.1:5000";
+        "https://smartinvest-backend-oau8.onrender.com";
 
 
     const inputs =
