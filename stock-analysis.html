@@ -277,6 +277,36 @@
         </div>
     </section>
 
+<section id="technicalAnalysis" class="section">
+    <div class="eyebrow">TECHNICAL ANALYSIS</div>
+    <h2 style="margin:7px 0 15px;">Technical Indicators</h2>
+
+    <div class="panel">
+        <div class="fundamental-grid">
+            <div class="metric">
+                <span>SMA 20</span>
+                <strong id="sma20">—</strong>
+            </div>
+            <div class="metric">
+                <span>SMA 50</span>
+                <strong id="sma50">—</strong>
+            </div>
+            <div class="metric">
+                <span>SMA 200</span>
+                <strong id="sma200">—</strong>
+            </div>
+            <div class="metric">
+                <span>RSI 14</span>
+                <strong id="rsi">—</strong>
+            </div>
+            <div class="metric">
+                <span>MACD</span>
+                <strong id="macd">—</strong>
+            </div>
+        </div>
+    </div>
+</section>
+
     <section id="historicalCharts" class="section">
         <div class="section-header">
             <div>
@@ -625,12 +655,38 @@ async function loadStock(tickerOrName) {
         document.title = `SmartInvest | ${data.symbol || currentTicker}`;
 
         await loadHistory(currentTicker, requestId);
+await loadTechnical(currentTicker);
 
     } catch (error) {
         if (requestId !== stockRequestId) return;
 
         console.error("Stock Error:", error);
         showMessage(error.message || "Stock data could not be loaded.", true);
+    }
+}
+async function loadTechnical(ticker) {
+    const ids = ["sma20", "sma50", "sma200", "rsi", "macd"];
+
+    try {
+        const response = await fetch(
+            `${API_BASE}/api/technical/${encodeURIComponent(ticker)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+            throw new Error(data.error || "Technical data unavailable");
+        }
+
+        setText("sma20", currency(data.SMA20));
+        setText("sma50", currency(data.SMA50));
+        setText("sma200", currency(data.SMA200));
+        setText("rsi", number(data.RSI14));
+        setText("macd", number(data.MACD));
+
+    } catch (error) {
+        console.error("Technical Analysis Error:", error);
+        ids.forEach(id => setText(id, "—"));
     }
 }
 
