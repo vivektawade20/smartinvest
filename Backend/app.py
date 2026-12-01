@@ -4,6 +4,9 @@ import yfinance as yf
 import mysql.connector
 from mysql.connector import Error
 from werkzeug.security import generate_password_hash, check_password_hash
+from dotenv import load_dotenv
+
+load_dotenv()
 
 import os
 import re
@@ -1474,107 +1477,124 @@ def technical_analysis(ticker):
 
 @app.route("/api/fundamentals/<path:ticker>")
 def fundamentals(ticker):
-
     try:
+        import os
+        import requests
 
         stock, resolved = get_stock(ticker)
 
         if not stock:
+            return jsonify({"error": "Company not found"}), 404
 
+        api_key = os.getenv("INDIAN_STOCK_API_KEY")
+
+        if not api_key:
             return jsonify({
-                "error": "Company not found"
-            }), 404
+                "error": "Indian Stock API key missing"
+            }), 500
 
-        info = safe_yf_info(stock)
+        # Convert ticker into company search name.
+        search_name = (
+            ticker.upper()
+            .replace(".NS", "")
+            .replace(".BO", "")
+            .replace("^", "")
+        )
 
+        response = requests.get(
+            "https://stock.indianapi.in/stock",
+            params={"name": search_name},
+            headers={"X-Api-Key": api_key},
+            timeout=25
+        )
+        response.raise_for_status()
+        data = response.json()
+
+        metrics = data.get("keyMetrics") or {}
+
+        def metric(group, key):
+            for item in metrics.get(group, []) or []:
+                if item.get("key") == key:
+                    return item.get("value")
+            return None
+
+        def number(value, default=0):
+            try:
+                if value is None or value == "":
+                    return default
+                return float(str(value).replace(",", "").replace("%", "").strip())
+            except (ValueError, TypeError):
+                return default
+
+        profile = data.get("companyProfile") or {}
+        price_data = data.get("currentPrice") or {}
+
+        financials = data.get("financials") or []
+        income = {}
+        balance = {}
+
+        for entry in financials:
+            if not isinstance(entry, dict):
+                continue
+
+            stock_map = entry.get("stockFinancialMap") or {}
+
+            for item in stock_map.get("INC") or []:
+                if isinstance(item, dict):
+                    income[item.get("key")] = item.get("value")
+
+            for item in stock_map.get("BAL") or []:
+                if isinstance(item, dict):
+                    balance[item.get("key")] = item.get("value")
+
+        revenue = metric("incomeStatement", "revenueTrailing12Month)")
+        if revenue is None:
+            revenue = metric("incomeStatement", "revenueMostRecentFiscalYear")
+
+       
         return jsonify({
-
             "ticker": resolved,
+            "companyName": data.get("companyName"),
 
-            "companyName":
-                info.get("longName")
-                or info.get("shortName"),
+            "marketCap": safe_int(metric("priceandVolume", "marketCap")),
+           "enterpriseValue": 0,
+            "peRatio": safe_float(metric("valuation", "pPerEBasicExcludingExtraordinaryItemsTTM")),
+            "forwardPE": safe_float(metric("valuation", "pPerEExcludingExtraordinaryItemsMostRecentFiscalYear")),
+            "pegRatio": safe_float(metric("valuation", "pegRatio")),
+            "priceToBook": safe_float(metric("valuation", "priceToBookMostRecentFiscalYear")),
 
-            "marketCap":
-                safe_int(info.get("marketCap")),
+            "eps": safe_float(metric("persharedata", "ePSBasicExcludingExtraordinaryItemsItrailing12Month")),
+            "forwardEps": safe_float(metric("incomeStatement", "earningsPerShareNormalizedExcludingExtraordinaryItemsAvgDilutedSharesOutstandingTTM")),
+            "bookValue": safe_float(metric("persharedata", "bookValuePerShareMostRecentFiscalYear")),
+            "dividendYield": safe_float(metric("valuation", "currentDividendYieldCommonStockPrimaryIssueLTM")),
 
-            "enterpriseValue":
-                safe_int(info.get("enterpriseValue")),
+            "profitMargins": safe_float(metric("margins", "netProfitMarginPercentTrailing12Month"), 4),
+            "operatingMargins": safe_float(metric("margins", "operatingMarginTrailing12Month"), 4),
+            "returnOnEquity": safe_float(metric("mgmtEffectiveness", "returnOnAverageEquityTrailing12Month"), 4),
+            "returnOnAssets": safe_float(metric("mgmtEffectiveness", "returnOnAverageAssetsTrailing12Month"), 4),
 
-            "peRatio":
-                safe_float(info.get("trailingPE")),
+            "revenue": safe_int(revenue),
+            "revenueGrowth": safe_float(metric("growth", "revenueChangePercentTTMPOverTTM"), 4),
+            "grossProfit": safe_int(income.get("GrossProfit")),
+            "grossMargins": safe_float(metric("margins", "grossMarginTrailing12Month"), 4),
+            "ebitda": safe_int(metric("incomeStatement", "eBITDTrailing12Month")),
 
-            "forwardPE":
-                safe_float(info.get("forwardPE")),
-
-            "pegRatio":
-                safe_float(info.get("pegRatio")),
-
-            "priceToBook":
-                safe_float(info.get("priceToBook")),
-
-            "eps":
-                safe_float(info.get("trailingEps")),
-
-            "forwardEps":
-                safe_float(info.get("forwardEps")),
-
-            "bookValue":
-                safe_float(info.get("bookValue")),
-
-            "dividendYield":
-                safe_float(info.get("dividendYield")),
-
-            "profitMargins":
-                safe_float(info.get("profitMargins"), 4),
-
-            "operatingMargins":
-                safe_float(info.get("operatingMargins"), 4),
-
-            "returnOnEquity":
-                safe_float(info.get("returnOnEquity"), 4),
-
-            "returnOnAssets":
-                safe_float(info.get("returnOnAssets"), 4),
-
-            "revenue":
-                safe_int(info.get("totalRevenue")),
-
-            "revenueGrowth":
-                safe_float(info.get("revenueGrowth"), 4),
-
-            "grossProfit":
-                safe_int(info.get("grossProfits")),
-
-            "grossMargins":
-                safe_float(info.get("grossMargins"), 4),
-
-            "ebitda":
-                safe_int(info.get("ebitda")),
-
-            "sector":
-                info.get("sector"),
-
-            "industry":
-                info.get("industry"),
-
-            "fullTimeEmployees":
-                safe_int(
-                    info.get("fullTimeEmployees")
-                )
-
+            "sector": profile.get("mgIndustry"),
+            "industry": data.get("industry") or profile.get("mgIndustry"),
+            "fullTimeEmployees": safe_int(profile.get("fullTimeEmployees")),
+            "currentPrice": number(price_data.get("NSE") or price_data.get("BSE"))
         })
 
-    except Exception as e:
-
+    except requests.exceptions.RequestException as e:
         return jsonify({
+            "error": "Indian Stock API request failed",
+            "message": str(e)
+        }), 502
 
-            "error":
-                "Unable to load fundamentals",
-
-            "message":
-                str(e)
-
+    except Exception as e:
+        return jsonify({
+            "error": "Unable to load fundamentals",
+            "message": str(e)
         }), 500
 
 
